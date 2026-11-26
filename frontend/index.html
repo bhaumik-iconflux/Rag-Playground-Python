@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chunking Playground</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1b23;
+            --surface2: #242530;
+            --border: #2e2f3e;
+            --text: #e4e4e7;
+            --text-dim: #8b8d98;
+            --accent: #6c63ff;
+            --accent-hover: #5a52d5;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --blue: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header + Nav ── */
+        .header {
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        .nav { display: flex; gap: 4px; margin-left: 24px; }
+        .nav-btn {
+            padding: 8px 18px;
+            background: none;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-dim);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { color: var(--text); background: var(--surface); }
+        .nav-btn.active {
+            color: var(--text);
+            background: var(--surface);
+            border-color: var(--border);
+        }
+
+        /* ── Container ── */
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ── Upload Area ── */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 24px;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.05);
+        }
+        .upload-area .icon { font-size: 40px; margin-bottom: 12px; }
+        .upload-area p { color: var(--text-dim); font-size: 14px; margin-top: 8px; }
+        .upload-area input { display: none; }
+
+        /* ── Document List (Documents page) ── */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .doc-table th {
+            text-align: left; padding: 10px 14px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-dim); font-size: 12px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .doc-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .doc-table tr:hover td { background: var(--surface); }
+        .doc-table .doc-name-cell { display: flex; align-items: center; gap: 10px; }
+        .doc-table .doc-icon { font-size: 22px; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .status-ready { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .status-processing { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .status-error { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { color: var(--text); background: var(--surface2); }
+        .icon-btn.danger:hover { color: var(--red); background: rgba(239, 68, 68, 0.1); }
+
+        /* ── Search Bar ── */
+        .search-section { margin-bottom: 32px; }
+        .search-bar { display: flex; gap: 10px; }
+        .input-wrapper { flex: 1; position: relative; }
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 38px 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-wrapper input:focus { border-color: var(--accent); }
+        .input-wrapper input::placeholder { color: var(--text-dim); }
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            border-radius: 50%;
+            display: none;
+        }
+        .clear-btn:hover { color: var(--text); }
+        .search-bar button.send-btn {
+            padding: 14px 28px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .search-bar button.send-btn:hover { background: var(--accent-hover); }
+        .search-bar button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .topk-select {
+            padding: 14px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            min-width: 72px;
+            text-align: center;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b8d98' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px;
+        }
+        .topk-select:focus { border-color: var(--accent); }
+
+        /* ── Results Grid ── */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        @media (max-width: 1200px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) { .results-grid { grid-template-columns: 1fr; } }
+
+        .strategy-column {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .strategy-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+        }
+        .strategy-header h3 { font-size: 15px; font-weight: 600; }
+        .strategy-header p { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+        .result-item {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .result-item:last-child { border-bottom: none; }
+
+        .result-rank {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .result-rank .rank {
+            font-size: 12px; font-weight: 600;
+            background: var(--accent); color: white;
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .similarity-score { font-size: 13px; font-weight: 600; }
+        .similarity-bar {
+            flex: 1; height: 6px;
+            background: var(--surface2); border-radius: 3px; overflow: hidden;
+        }
+        .similarity-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+        .result-label {
+            font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .label-leaf { color: var(--orange); }
+        .label-parent { color: var(--green); }
+        .label-chunk { color: var(--blue); }
+        .label-supermemory { color: #a855f7; }
+        .memory-text { font-style: italic; border-left: 3px solid #a855f7; }
+        .char-count { font-weight: 400; color: var(--text-dim); font-size: 11px; }
+
+        .result-text {
+            font-size: 13px; line-height: 1.6; color: var(--text);
+            white-space: pre-wrap; word-break: break-word;
+            max-height: 300px; overflow-y: auto;
+            padding: 10px 12px;
+            background: var(--bg); border-radius: 8px; margin-bottom: 10px;
+        }
+        .result-text::-webkit-scrollbar { width: 6px; }
+        .result-text::-webkit-scrollbar-track { background: transparent; }
+        .result-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .result-doc-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(108, 99, 255, 0.12);
+            color: var(--accent);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        /* ── History Page ── */
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .history-item:hover { border-color: var(--accent); background: var(--surface2); }
+        .history-item .query-text { flex: 1; font-size: 14px; }
+        .history-item .query-time { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+        .history-item .arrow { color: var(--text-dim); font-size: 14px; }
+
+        /* ── History Detail Page ── */
+        .detail-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .detail-back {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .detail-back:hover { border-color: var(--accent); }
+        .detail-query {
+            font-size: 20px;
+            font-weight: 600;
+            flex: 1;
+        }
+        .detail-meta {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 6px;
+        }
+
+        /* ── File Preview Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%; max-width: 900px;
+            max-height: 85vh;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .modal-header h3 { flex: 1; font-size: 16px; }
+        .modal-close {
+            background: none; border: none;
+            color: var(--text-dim); font-size: 22px;
+            cursor: pointer; padding: 4px 8px;
+            border-radius: 6px; transition: all 0.2s;
+        }
+        .modal-close:hover { color: var(--text); background: var(--surface2); }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-body pre {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px; line-height: 1.7;
+            white-space: pre-wrap; word-break: break-word;
+            color: var(--text);
+        }
+        .modal-body iframe {
+            width: 100%; height: 70vh;
+            border: none; border-radius: 8px;
+            background: white;
+        }
+
+        /* ── Shared ── */
+        .loading { text-align: center; padding: 40px; color: var(--text-dim); }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid var(--border); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: var(--text-dim);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            padding: 14px 20px; border-radius: 10px;
+            font-size: 14px; font-weight: 500; z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast-success { background: rgba(34, 197, 94, 0.9); color: white; }
+        .toast-error { background: rgba(239, 68, 68, 0.9); color: white; }
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } }
+
+        /* ── Analytics Page ── */
+        .analytics-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 20px; margin-bottom: 24px;
+        }
+        @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+        .analytics-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px; overflow: hidden;
+        }
+        .analytics-card.full-width { grid-column: 1 / -1; }
+        .analytics-card h3 {
+            font-size: 15px; font-weight: 600; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .score-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0; border-bottom: 1px solid var(--border);
+        }
+        .score-row:last-child { border-bottom: none; }
+        .score-name { width: 180px; font-size: 13px; font-weight: 500; }
+        .score-bar-track {
+            flex: 1; height: 24px; background: var(--surface2);
+            border-radius: 6px; overflow: hidden; position: relative;
+        }
+        .score-bar-fill {
+            height: 100%; border-radius: 6px;
+            transition: width 0.8s ease; display: flex;
+            align-items: center; padding-left: 8px;
+            font-size: 12px; font-weight: 600; color: white;
+            min-width: fit-content;
+        }
+        .score-meta { width: 120px; text-align: right; font-size: 12px; color: var(--text-dim); }
+        .win-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            font-size: 11px; font-weight: 600;
+            background: rgba(108, 99, 255, 0.15); color: var(--accent);
+        }
+
+        .bucket-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 6px 0;
+        }
+        .bucket-label { width: 80px; font-size: 12px; color: var(--text-dim); text-align: right; }
+        .bucket-bar-track {
+            flex: 1; height: 18px; background: var(--surface2);
+            border-radius: 4px; overflow: hidden;
+        }
+        .bucket-bar-fill {
+            height: 100%; border-radius: 4px; transition: width 0.6s ease;
+        }
+        .bucket-count { width: 30px; font-size: 12px; color: var(--text-dim); }
+
+        .query-table {
+            width: 100%; border-collapse: collapse; font-size: 13px;
+        }
+        .query-table th {
+            text-align: left; padding: 8px 10px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-dim); font-size: 12px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .query-table td {
+            padding: 8px 10px; border-bottom: 1px solid var(--border);
+        }
+        .query-table tr:last-child td { border-bottom: none; }
+        .query-table .winner { font-weight: 600; }
+
+        .alert-item {
+            padding: 10px 14px; background: rgba(239, 68, 68, 0.08);
+            border-radius: 8px; margin-bottom: 8px;
+            border-left: 3px solid var(--red);
+        }
+        .alert-item .alert-query { font-size: 14px; margin-bottom: 4px; }
+        .alert-item .alert-scores { font-size: 12px; color: var(--text-dim); }
+
+        /* Doc coverage */
+        .coverage-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; border-bottom: 1px solid var(--border);
+        }
+        .coverage-row:last-child { border-bottom: none; }
+        .coverage-name { flex: 1; font-size: 13px; }
+        .coverage-bar-track {
+            width: 200px; height: 18px; background: var(--surface2);
+            border-radius: 4px; overflow: hidden;
+        }
+        .coverage-bar-fill {
+            height: 100%; border-radius: 4px; background: var(--blue);
+            transition: width 0.6s ease;
+        }
+        .coverage-pct { width: 60px; text-align: right; font-size: 12px; color: var(--text-dim); }
+
+        /* ── Sub tabs ── */
+        .subtabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+        .subtab {
+            padding: 10px 16px; background: none; border: none; border-bottom: 2px solid transparent;
+            color: var(--text-dim); font-size: 14px; cursor: pointer; margin-bottom: -1px;
+        }
+        .subtab:hover { color: var(--text); }
+        .subtab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+        /* ── Controls row ── */
+        .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; font-size: 13px; }
+        .controls label.ctl-label { color: var(--text-dim); }
+        .controls select, .form-grid select, .form-grid input, .form-grid textarea {
+            padding: 7px 10px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 13px; outline: none;
+        }
+        .chip-check {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+            border: 1px solid var(--border); border-radius: 16px; cursor: pointer; user-select: none;
+        }
+        .chip-check:has(input:checked) { border-color: var(--accent); background: rgba(108, 99, 255, 0.12); }
+        .chip-check input { accent-color: var(--accent); }
+
+        /* ── Upload switch ── */
+        .upload-options {
+            display: flex; align-items: center; gap: 12px; margin: -12px 0 24px;
+            font-size: 13px; color: var(--text-dim);
+        }
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; vertical-align: middle; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch .slider {
+            position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 22px; cursor: pointer; transition: 0.2s;
+        }
+        .switch .slider::before {
+            content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px;
+            background: var(--text-dim); border-radius: 50%; transition: 0.2s;
+        }
+        .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+        .switch input:checked + .slider::before { transform: translateX(18px); background: white; }
+        .upload-progress { text-align: left; max-width: 640px; margin: 14px auto 0; font-size: 13px; }
+        .upload-progress .doc-line { margin-top: 8px; }
+
+        /* ── Model status chips ── */
+        .model-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .mchip { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+        .mchip.done { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .mchip.embedding, .mchip.queued { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .mchip.pending { background: var(--surface2); color: var(--text-dim); }
+        .mchip.failed { background: rgba(239, 68, 68, 0.15); color: var(--red); cursor: help; }
+
+        .btn {
+            padding: 8px 14px; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 13px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .btn.primary:hover { background: var(--accent-hover); }
+        .btn.small { padding: 4px 9px; font-size: 12px; }
+        .btn.danger:hover { border-color: var(--red); color: var(--red); }
+        .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .toolbar .spacer { flex: 1; }
+        .muted { color: var(--text-dim); font-size: 13px; }
+
+        /* ── Model comparison results ── */
+        .model-grid { display: grid; gap: 16px; margin-top: 16px; overflow-x: auto; }
+        .rate-bar {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+        }
+        .rated-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+                       background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .mode-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+                      background: rgba(108, 99, 255, 0.15); color: var(--accent); white-space: nowrap; }
+        .mark-btns { display: flex; gap: 6px; justify-content: flex-end; }
+        .mark-btn {
+            padding: 3px 10px; font-size: 12px; border-radius: 6px; cursor: pointer;
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim);
+        }
+        .mark-btn.yes.on { background: rgba(34, 197, 94, 0.2); border-color: var(--green); color: var(--green); }
+        .mark-btn.no.on { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: var(--red); }
+        .result-item.relevant { box-shadow: inset 3px 0 0 var(--green); }
+        .vote-footer { padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface2); }
+        .rerank-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+            background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+        .move-badge { display: inline-block; margin: 2px 0 6px; padding: 1px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+        .move-badge.up { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .move-badge.down { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .move-badge.same { background: var(--bg-tertiary, rgba(127,127,127,0.15)); color: var(--text-secondary, #999); }
+        .vote-btn { width: 100%; }
+        .vote-btn.on { background: rgba(34, 197, 94, 0.2); border-color: var(--green); color: var(--green); }
+        .col-warn { padding: 8px 18px; font-size: 12px; color: var(--orange); background: rgba(245, 158, 11, 0.08); }
+
+        /* ── Models page / forms ── */
+        .form-grid { display: grid; grid-template-columns: 160px 1fr; gap: 10px 14px; align-items: center; }
+        .form-grid textarea { min-height: 38px; resize: vertical; font-family: inherit; }
+        .form-hint { grid-column: 2; font-size: 12px; color: var(--text-dim); margin-top: -6px; }
+
+        /* ── Model analytics ── */
+        .best-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+        @media (max-width: 900px) { .best-cards { grid-template-columns: repeat(2, 1fr); } }
+        .best-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+        .best-card .label { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+        .best-card .value { font-size: 18px; font-weight: 600; margin: 8px 0 4px; }
+        .best-card .sub { font-size: 13px; color: var(--text-dim); }
+        .lb-row { cursor: pointer; }
+        .lb-row:hover td { background: var(--surface2); }
+        .pq-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+        .pq { font-size: 12px; padding: 3px 8px; border-radius: 6px; cursor: pointer; max-width: 340px;
+              overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pq.hit { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .pq.near { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .pq.miss { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .metric-toggle { display: flex; gap: 4px; margin-left: auto; }
+        .metric-toggle .btn.on { border-color: var(--accent); color: var(--accent); }
+        .cell-best { color: var(--green); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- Header + Navigation -->
+<div class="header">
+    <h1>🔍 RAG Playground</h1>
+    <div class="nav">
+        <button class="nav-btn active" data-page="playground" onclick="showPage('playground')">⚡ Playground</button>
+        <button class="nav-btn" data-page="documents" onclick="showPage('documents')">📁 Documents</button>
+        <button class="nav-btn" data-page="models" onclick="showPage('models')">🧠 Models</button>
+        <button class="nav-btn" data-page="history" onclick="showPage('history')">📜 History</button>
+        <button class="nav-btn" data-page="analytics" onclick="showPage('analytics')">📊 Analytics</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ==================== PLAYGROUND PAGE ==================== -->
+    <div class="page active" id="page-playground">
+
+        <!-- Upload -->
+        <div class="upload-area" id="uploadArea">
+            <div class="icon">📄</div>
+            <div><strong>Drop files here</strong> or click to browse</div>
+            <p>Supports .txt, .pdf, .docx, .md, .html, .csv, .pptx, .xlsx · Multiple files allowed</p>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.pdf,.docx,.md,.html,.csv,.pptx,.xlsx" multiple style="display:none">
+        <div class="upload-options">
+            <label class="switch"><input type="checkbox" id="embedAllToggle" checked onchange="saveEmbedAll()"><span class="slider"></span></label>
+            <span><strong style="color:var(--text)">Embed with all models</strong> — <span id="embedAllHint"></span></span>
+        </div>
+
+        <!-- Sub tabs -->
+        <div class="subtabs">
+            <button class="subtab active" data-mode="models" onclick="setPlayMode('models')">🧠 Embedding Model Comparison</button>
+            <button class="subtab" data-mode="strategies" onclick="setPlayMode('strategies')">🧩 Strategy Comparison</button>
+        </div>
+
+        <!-- Search -->
+        <div class="search-section">
+            <div class="search-bar">
+                <div class="input-wrapper">
+                    <input type="text" id="queryInput"
+                           placeholder="Ask a question across all documents..."
+                           oninput="toggleClearBtn()">
+                    <button class="clear-btn" id="clearBtn" onclick="clearQuery()">✕</button>
+                </div>
+                <select class="topk-select" id="topkSelect" title="Number of results per column">
+                    <option value="1">Top 1</option>
+                    <option value="2">Top 2</option>
+                    <option value="3" selected>Top 3</option>
+                    <option value="4">Top 4</option>
+                    <option value="5">Top 5</option>
+                    <option value="6">Top 6</option>
+                    <option value="7">Top 7</option>
+                    <option value="8">Top 8</option>
+                    <option value="9">Top 9</option>
+                    <option value="10">Top 10</option>
+                </select>
+                <button class="send-btn" id="searchBtn" onclick="search()">Send</button>
+            </div>
+
+            <div class="controls" id="modelsControls">
+                <label class="ctl-label">Chunking</label>
+                <select id="strategySelect">
+                    <option value="sentence_splitter">SentenceSplitter</option>
+                    <option value="semantic_splitter">SemanticSplitter</option>
+                    <option value="hierarchical_splitter">Hierarchical (leaf → parent)</option>
+                </select>
+                <label class="ctl-label">Models</label>
+                <span id="modelChecks" style="display:flex;flex-wrap:wrap;gap:8px;"></span>
+                <span style="flex:1"></span>
+                <label class="ctl-label" title="Re-order each model's top candidates with Qwen3-Reranker-4B (DeepInfra)" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <span class="switch"><input type="checkbox" id="rerankToggle" onchange="document.getElementById('candidatesSelect').disabled = !this.checked"><span class="slider"></span></span>
+                    Rerank (Qwen3-Reranker-4B)
+                </label>
+                <select id="candidatesSelect" disabled title="How many vector-search results the reranker re-orders">
+                    <option value="20">20 candidates</option>
+                    <option value="30" selected>30 candidates</option>
+                    <option value="50">50 candidates</option>
+                </select>
+            </div>
+            <div class="controls" id="strategiesControls" style="display:none">
+                <label class="ctl-label">Embedding model</label>
+                <select id="strategyModelSelect"></select>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsArea"></div>
+    </div>
+
+    <!-- ==================== DOCUMENTS PAGE ==================== -->
+    <div class="page" id="page-documents">
+        <div id="documentsContent"></div>
+    </div>
+
+    <!-- ==================== MODELS PAGE ==================== -->
+    <div class="page" id="page-models">
+        <div id="modelsContent"></div>
+    </div>
+
+    <!-- ==================== HISTORY PAGE ==================== -->
+    <div class="page" id="page-history">
+        <div id="historyContent"></div>
+    </div>
+
+    <!-- ==================== HISTORY DETAIL PAGE ==================== -->
+    <div class="page" id="page-detail">
+        <div id="detailContent"></div>
+    </div>
+
+    <!-- ==================== ANALYTICS PAGE ==================== -->
+    <div class="page" id="page-analytics">
+        <div class="subtabs">
+            <button class="subtab active" data-amode="models" onclick="setAnalyticsMode('models')">🧠 Embedding Models</button>
+            <button class="subtab" data-amode="strategies" onclick="setAnalyticsMode('strategies')">🧩 Chunking Strategies</button>
+        </div>
+        <div id="analyticsContent"></div>
+    </div>
+
+</div>
+
+<!-- Modal (file preview + model edit) -->
+<div class="modal-overlay" id="previewModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span style="font-size:24px" id="previewIcon">📄</span>
+            <h3 id="previewTitle">File Preview</h3>
+            <button class="modal-close" onclick="closePreview()">✕</button>
+        </div>
+        <div class="modal-body" id="previewBody"></div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 'playground';
+    let playMode = 'models';
+    let analyticsMode = 'models';
+    let models = [];                 // all embedding models (from /api/models)
+    const searches = {};             // search_id -> {data, targetId} for re-rendering after marks
+    let docsPollTimer = null;
+
+    const STRATEGY_NAMES = {
+        sentence_splitter: 'SentenceSplitter', semantic_splitter: 'SemanticSplitter',
+        hierarchical_splitter: 'HierarchicalNodeParser', supermemory: 'Supermemory',
+    };
+
+    // ══════════════════════════════════════════════════
+    //  API helper
+    // ══════════════════════════════════════════════════
+
+    async function api(url, options = {}) {
+        if (options.json !== undefined) {
+            options.method = options.method || 'POST';
+            options.headers = { 'Content-Type': 'application/json' };
+            options.body = JSON.stringify(options.json);
+        }
+        const res = await fetch(url, options);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+        return data;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  NAVIGATION
+    // ══════════════════════════════════════════════════
+
+    function showPage(page, skipLoad) {
+        currentPage = page;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`page-${page}`).classList.add('active');
+
+        const navPage = page === 'detail' ? 'history' : page;
+        document.querySelectorAll('.nav-btn').forEach(b =>
+            b.classList.toggle('active', b.dataset.page === navPage));
+
+        if (page !== 'documents') stopDocsPoll();
+        if (skipLoad) return;
+        if (page === 'documents') loadDocuments();
+        if (page === 'models') loadModelsPage();
+        if (page === 'history') loadHistory();
+        if (page === 'analytics') loadAnalytics();
+        if (page === 'playground') loadModels();
+    }
+
+    function setPlayMode(mode) {
+        playMode = mode;
+        document.querySelectorAll('.subtab[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        document.getElementById('modelsControls').style.display = mode === 'models' ? '' : 'none';
+        document.getElementById('strategiesControls').style.display = mode === 'strategies' ? '' : 'none';
+        showEmptyResults();
+    }
+
+    function showEmptyResults() {
+        const msg = playMode === 'models'
+            ? 'Ask a question to compare embedding models on the same chunks'
+            : 'Ask a question to compare chunking strategies';
+        document.getElementById('resultsArea').innerHTML = `
+            <div class="empty-state"><div class="icon">💬</div><div>${msg}</div></div>`;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  MODELS (shared list for selectors)
+    // ══════════════════════════════════════════════════
+
+    async function loadModels() {
+        try {
+            models = await api('/api/models');
+        } catch (err) {
+            showToast(err.message, 'error');
+            return;
+        }
+        const active = models.filter(m => m.active);
+
+        const checks = document.getElementById('modelChecks');
+        const prevChecked = new Set([...checks.querySelectorAll('input:checked')].map(i => +i.value));
+        const firstLoad = checks.children.length === 0;
+        checks.innerHTML = active.map(m => `
+            <label class="chip-check">
+                <input type="checkbox" value="${m.id}" ${firstLoad || prevChecked.has(m.id) ? 'checked' : ''}>
+                ${esc(m.display_name)}${m.is_default ? ' ★' : ''}
+            </label>`).join('') || '<span class="muted">No active models — add one in the Models tab</span>';
+
+        const sel = document.getElementById('strategyModelSelect');
+        const prev = sel.value;
+        sel.innerHTML = active.map(m =>
+            `<option value="${m.id}">${esc(m.display_name)}${m.is_default ? ' ★ default' : ''}</option>`).join('');
+        if (prev && active.some(m => String(m.id) === prev)) sel.value = prev;
+
+        updateEmbedAllHint();
+    }
+
+    function modelName(id) {
+        const m = models.find(m => m.id === id);
+        return m ? m.display_name : `Model #${id}`;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  PLAYGROUND — Upload (multi-file)
+    // ══════════════════════════════════════════════════
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    let uploading = false;
+
+    uploadArea.addEventListener('click', () => { if (!uploading) fileInput.click(); });
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', e => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        if (!uploading && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) uploadFiles(fileInput.files);
+    });
+
+    function loadEmbedAll() {
+        try {
+            const v = localStorage.getItem('embedAll');
+            if (v !== null) document.getElementById('embedAllToggle').checked = v === '1';
+        } catch (e) { /* storage unavailable */ }
+    }
+
+    function saveEmbedAll() {
+        try { localStorage.setItem('embedAll', document.getElementById('embedAllToggle').checked ? '1' : '0'); }
+        catch (e) { /* storage unavailable */ }
+        updateEmbedAllHint();
+    }
+
+    function updateEmbedAllHint() {
+        const on = document.getElementById('embedAllToggle').checked;
+        const active = models.filter(m => m.active);
+        const def = models.find(m => m.is_default);
+        document.getElementById('embedAllHint').textContent = on
+            ? `upload waits until all ${active.length} active models have embedded the document`
+            : `upload waits for ${def ? def.display_name : 'the default model'} only; sync other models later from Documents`;
+    }
+
+    async function uploadFiles(fileList) {
+        const validExts = ['.txt', '.pdf', '.docx', '.md', '.html', '.csv', '.pptx', '.xlsx'];
+        const files = Array.from(fileList);
+
+        const invalid = files.filter(f => !validExts.includes('.' + f.name.split('.').pop().toLowerCase()));
+        if (invalid.length === files.length) {
+            showToast('No supported files selected. Supported: ' + validExts.join(', '), 'error');
+            return;
+        }
+
+        uploading = true;
+        const embedAll = document.getElementById('embedAllToggle').checked;
+        const names = files.map(f => f.name).join(', ');
+        uploadArea.innerHTML = `
+            <div class="spinner"></div>
+            <div>Processing <strong>${files.length} file${files.length > 1 ? 's' : ''}</strong>
+                — ${embedAll ? 'embedding with all models' : 'embedding with default model'}...</div>
+            <p>${esc(names)}</p>
+            <div class="upload-progress" id="uploadProgress"></div>
+        `;
+
+        const formData = new FormData();
+        files.forEach(f => formData.append('files', f));
+        formData.append('embed_all', embedAll ? 'true' : 'false');
+
+        const names_ = new Set(files.map(f => f.name));
+        const poll = setInterval(() => showUploadProgress(names_), 1500);
+
+        try {
+            const data = await api('/api/upload', { method: 'POST', body: formData });
+            const uploaded = data.uploaded || [];
+            const errors = data.errors || [];
+
+            if (uploaded.length > 0) {
+                const failed = uploaded.flatMap(u => Object.entries(u.models || {}).filter(([, ok]) => !ok).map(([n]) => n));
+                showToast(`${uploaded.length} file${uploaded.length > 1 ? 's' : ''} processed!` +
+                    (failed.length ? ` ⚠ Failed: ${[...new Set(failed)].join(', ')} (retry from Documents)` : ''),
+                    failed.length ? 'error' : 'success');
+            }
+            errors.forEach(e => showToast(`${e.filename}: ${e.error}`, 'error'));
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            clearInterval(poll);
+            uploading = false;
+            resetUploadArea();
+            fileInput.value = '';
+            loadModels();
+        }
+    }
+
+    async function showUploadProgress(names) {
+        const box = document.getElementById('uploadProgress');
+        if (!box) return;
+        try {
+            const docs = (await api('/api/documents')).filter(d => names.has(d.filename));
+            box.innerHTML = docs.map(d => `
+                <div class="doc-line">${getFileIcon(d.filename)} <strong>${esc(d.filename)}</strong>
+                    <div class="model-chips" style="margin-top:4px;">${modelChipsHtml(d.models)}</div>
+                </div>`).join('');
+        } catch (e) { /* keep last progress */ }
+    }
+
+    function resetUploadArea() {
+        uploadArea.innerHTML = `
+            <div class="icon">📄</div>
+            <div><strong>Drop files here</strong> or click to browse</div>
+            <p>Supports .txt, .pdf, .docx, .md, .html, .csv, .pptx, .xlsx · Multiple files allowed</p>
+        `;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  PLAYGROUND — Search
+    // ══════════════════════════════════════════════════
+
+    document.getElementById('queryInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) search();
+    });
+
+    async function search() {
+        const query = document.getElementById('queryInput').value.trim();
+        if (!query) return;
+        const topK = parseInt(document.getElementById('topkSelect').value);
+        const resultsArea = document.getElementById('resultsArea');
+
+        try {
+            let data;
+            if (playMode === 'models') {
+                const modelIds = [...document.querySelectorAll('#modelChecks input:checked')].map(i => +i.value);
+                if (!modelIds.length) { showToast('Select at least one model', 'error'); return; }
+                const rerank = document.getElementById('rerankToggle').checked;
+                resultsArea.innerHTML = `<div class="loading"><div class="spinner"></div>Searching with ${modelIds.length} model${modelIds.length > 1 ? 's' : ''}${rerank ? ' + reranking' : ''}...</div>`;
+                data = await api('/api/search/models', { json: {
+                    query, top_k: topK, model_ids: modelIds,
+                    strategy: document.getElementById('strategySelect').value,
+                    rerank, candidates: +document.getElementById('candidatesSelect').value,
+                }});
+            } else {
+                resultsArea.innerHTML = `<div class="loading"><div class="spinner"></div>Searching across all documents...</div>`;
+                data = await api('/api/search', { json: {
+                    query, top_k: topK, model_id: +document.getElementById('strategyModelSelect').value,
+                }});
+            }
+            renderSearch(data, 'resultsArea');
+        } catch (err) {
+            resultsArea.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    function clearQuery() {
+        document.getElementById('queryInput').value = '';
+        document.getElementById('clearBtn').style.display = 'none';
+        document.getElementById('queryInput').focus();
+        showEmptyResults();
+    }
+
+    function toggleClearBtn() {
+        const hasText = document.getElementById('queryInput').value.length > 0;
+        document.getElementById('clearBtn').style.display = hasText ? 'block' : 'none';
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER — shared by playground + history detail
+    // ══════════════════════════════════════════════════
+
+    function renderSearch(data, targetId) {
+        if (data.mode === 'models') {
+            searches[data.search_id] = { data, targetId };
+            renderModelResults(data.search_id);
+        } else {
+            const r = data.results;
+            let html = `<div class="muted" style="margin-bottom:4px;">Embedding model: <strong style="color:var(--text)">${esc(r.model_name || '')}</strong></div>`;
+            if (r.missing_docs) {
+                html += `<div class="col-warn" style="border-radius:8px;">⚠ ${esc(r.model_name)} has not embedded ${r.missing_docs} document${r.missing_docs > 1 ? 's' : ''} yet — results may be incomplete. Sync from Documents.</div>`;
+            }
+            html += `<div id="${targetId}-grid"></div>`;
+            document.getElementById(targetId).innerHTML = html;
+            renderResults(r.strategies, `${targetId}-grid`);
+        }
+    }
+
+    function simColor(sim) {
+        return sim >= 0.7 ? 'var(--green)' : sim >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    }
+
+    function resultHeaderHtml(result, i) {
+        const sim = result.similarity;
+        const color = simColor(sim);
+        let html = `<div class="result-rank">
+                <span class="rank">${i + 1}</span>
+                <div class="similarity-bar">
+                    <div class="similarity-fill" style="width:${Math.max(sim, 0) * 100}%;background:${color};"></div>
+                </div>
+                <span class="similarity-score" style="color:${color};">${(sim * 100).toFixed(1)}%</span>
+            </div>`;
+        const filename = result.filename || result.doc_id || '';
+        if (filename) html += `<div class="result-doc-tag">📄 ${esc(filename)}</div>`;
+        return html;
+    }
+
+    function chunkBodyHtml(result, strategyKey) {
+        if (strategyKey === 'hierarchical_splitter') {
+            let html = `
+                <div class="result-label label-leaf">🍃 Leaf (matched against)
+                    <span class="char-count">${result.leaf_char_length} chars</span>
+                </div>
+                <div class="result-text">${esc(result.leaf_text)}</div>`;
+            if (result.parent_text) {
+                html += `
+                    <div class="result-label label-parent">🌳 Parent (send to LLM)
+                        <span class="char-count">${result.parent_char_length} chars · ${result.parent_level}</span>
+                    </div>
+                    <div class="result-text">${esc(result.parent_text)}</div>`;
+            }
+            return html;
+        }
+        if (strategyKey === 'supermemory') {
+            const isMemory = result.source_type === 'memory';
+            return `
+                <div class="result-label label-supermemory">${isMemory ? '🧠 Memory' : '📄 Chunk'}
+                    <span class="char-count">${result.char_length} chars</span>
+                </div>
+                <div class="result-text${isMemory ? ' memory-text' : ''}">${esc(result.text)}</div>`;
+        }
+        return `
+            <div class="result-label label-chunk">📝 Chunk
+                <span class="char-count">${result.char_length} chars</span>
+            </div>
+            <div class="result-text">${esc(result.text)}</div>`;
+    }
+
+    // Strategy comparison grid (3 strategies + Supermemory)
+    function renderResults(strategies, targetId) {
+        const keys = ['sentence_splitter', 'semantic_splitter', 'hierarchical_splitter', 'supermemory'];
+        let html = '<div class="results-grid">';
+
+        for (const key of keys) {
+            const strategy = strategies[key];
+            if (!strategy) continue;
+
+            html += `<div class="strategy-column">
+                <div class="strategy-header">
+                    <h3>${esc(strategy.name)}</h3>
+                    <p>${esc(strategy.description)}</p>
+                </div>`;
+
+            if (!strategy.results || strategy.results.length === 0) {
+                html += `<div class="result-item"><em>${strategy.error ? esc(strategy.error) : 'No results found'}</em></div>`;
+            } else {
+                strategy.results.forEach((result, i) => {
+                    html += `<div class="result-item">${resultHeaderHtml(result, i)}${chunkBodyHtml(result, key)}</div>`;
+                });
+            }
+            html += '</div>';
+        }
+        html += '</div>';
+        document.getElementById(targetId).innerHTML = html;
+    }
+
+    // Reranked results: show where the chunk was in plain vector search
+    function moveBadgeHtml(result, i) {
+        if (result.vector_rank === undefined) return '';
+        const moved = result.vector_rank - (i + 1);
+        const cls = moved > 0 ? 'up' : moved < 0 ? 'down' : 'same';
+        const arrow = moved > 0 ? `↑ ${moved}` : moved < 0 ? `↓ ${-moved}` : '=';
+        return `<div class="move-badge ${cls}" title="Reranker score ${(result.rerank_score * 100).toFixed(1)}%">
+            ${arrow} · was #${result.vector_rank} in vector search · rerank ${(result.rerank_score * 100).toFixed(1)}%</div>`;
+    }
+
+    // Embedding model comparison grid with ✓/✗ marks and 👍 vote
+    function renderModelResults(searchId) {
+        const { data, targetId } = searches[searchId];
+        const r = data.results;
+        const marks = data.marks || {};
+        const rated = data.none_correct || Object.values(marks).some(v => v);
+        const cols = r.models.length;
+
+        let html = `<div class="rate-bar">
+            <span>🧩 Chunking: <strong>${esc(r.strategy_name)}</strong> · Top ${r.top_k}</span>
+            ${r.rerank ? `<span class="rerank-badge">↕ Reranked · ${esc(r.rerank.model.split('/').pop())} · ${r.rerank.candidates} candidates</span>` : ''}
+            <span class="muted">Mark chunks ✓ Relevant to score accuracy — one mark applies to every model that returned that chunk.</span>
+            <span style="flex:1"></span>
+            ${rated ? '<span class="rated-badge">✓ Rated</span>' : ''}
+            <button class="btn small ${data.none_correct ? 'danger' : ''}" onclick="toggleNoneCorrect(${searchId})">
+                ${data.none_correct ? '✗ Marked: none are correct (undo)' : 'None are correct'}</button>
+        </div>`;
+
+        html += `<div class="model-grid" style="grid-template-columns:repeat(${cols}, minmax(280px, 1fr));">`;
+        for (const m of r.models) {
+            html += `<div class="strategy-column">
+                <div class="strategy-header">
+                    <h3>${esc(m.name)}</h3>
+                    <p>${m.dimensions ? m.dimensions + 'd' : ''}${m.query_ms !== undefined ? ' · query ' + m.query_ms + ' ms' : ''}${m.rerank_ms !== undefined ? ' · rerank ' + m.rerank_ms + ' ms' : ''}
+                       · <span title="${esc(m.model_name)}">${esc(m.model_name)}</span></p>
+                </div>`;
+            if (m.missing_docs) {
+                html += `<div class="col-warn">⚠ Not embedded for ${m.missing_docs} document${m.missing_docs > 1 ? 's' : ''} — <a href="#" style="color:inherit" onclick="showPage('documents');return false;">Sync</a></div>`;
+            }
+            if (m.error) {
+                html += `<div class="result-item"><em style="color:var(--red)">${esc(m.error)}</em></div>`;
+            } else if (!m.results.length) {
+                html += '<div class="result-item"><em>No results found</em></div>';
+            }
+            m.results.forEach((result, i) => {
+                const mark = marks[result.chunk_key];
+                const key = esc(result.chunk_key);
+                html += `<div class="result-item ${mark === true ? 'relevant' : ''}">
+                    ${resultHeaderHtml(result, i)}
+                    ${moveBadgeHtml(result, i)}
+                    ${chunkBodyHtml(result, r.strategy)}
+                    <div class="mark-btns">
+                        <button class="mark-btn yes ${mark === true ? 'on' : ''}" onclick="markChunk(${searchId}, '${key}', ${mark === true ? 'null' : 'true'})">✓ Relevant</button>
+                        <button class="mark-btn no ${mark === false ? 'on' : ''}" onclick="markChunk(${searchId}, '${key}', ${mark === false ? 'null' : 'false'})">✗</button>
+                    </div>
+                </div>`;
+            });
+            const voted = data.vote === m.model_id;
+            html += `<div class="vote-footer">
+                    <button class="btn vote-btn ${voted ? 'on' : ''}" onclick="voteModel(${searchId}, ${voted ? 'null' : m.model_id})">
+                        👍 ${voted ? 'Voted best answer' : 'Best answer'}</button>
+                </div>
+            </div>`;
+        }
+        html += '</div>';
+        document.getElementById(targetId).innerHTML = html;
+    }
+
+    async function markChunk(searchId, chunkKey, relevant) {
+        try {
+            await api(`/api/searches/${searchId}/mark`, { json: { chunk_key: chunkKey, relevant } });
+            const data = searches[searchId].data;
+            data.marks = data.marks || {};
+            if (relevant === null) delete data.marks[chunkKey];
+            else data.marks[chunkKey] = relevant;
+            if (relevant) data.none_correct = false;
+            renderModelResults(searchId);
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function toggleNoneCorrect(searchId) {
+        const data = searches[searchId].data;
+        const value = !data.none_correct;
+        try {
+            await api(`/api/searches/${searchId}/none-correct`, { json: { value } });
+            data.none_correct = value;
+            if (value) for (const k of Object.keys(data.marks || {})) if (data.marks[k]) delete data.marks[k];
+            renderModelResults(searchId);
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function voteModel(searchId, modelId) {
+        try {
+            await api(`/api/searches/${searchId}/vote`, { json: { model_id: modelId } });
+            searches[searchId].data.vote = modelId;
+            renderModelResults(searchId);
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  DOCUMENTS PAGE
+    // ══════════════════════════════════════════════════
+
+    function modelChipsHtml(list) {
+        return (list || []).map(m => {
+            const label = {
+                done: '✅', pending: '⚪ Pending', queued: '⏳ Queued', failed: '❌ Failed',
+                embedding: `⏳ ${m.done}/${m.total}`,
+            }[m.status] || m.status;
+            const title = m.status === 'failed' ? ` title="${esc(m.error || '')}"` : '';
+            return `<span class="mchip ${m.status}"${title}>${esc(m.name)} ${label}</span>`;
+        }).join('');
+    }
+
+    function stopDocsPoll() {
+        if (docsPollTimer) { clearTimeout(docsPollTimer); docsPollTimer = null; }
+    }
+
+    async function loadDocuments(silent) {
+        const container = document.getElementById('documentsContent');
+        if (!silent) container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading documents...</div>`;
+        stopDocsPoll();
+
+        try {
+            const docs = await api('/api/documents');
+
+            if (docs.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">📁</div>
+                    <div>No documents uploaded yet</div>
+                    <p style="color:var(--text-dim);margin-top:8px;">Go to Playground tab to upload files</p>
+                </div>`;
+                return;
+            }
+
+            const pendingCount = docs.reduce((n, d) => n + d.models.filter(m => m.status === 'pending' || m.status === 'failed').length, 0);
+            const busy = docs.some(d => d.status === 'processing' || d.models.some(m => m.status === 'queued' || m.status === 'embedding'));
+
+            let html = `<div class="toolbar">
+                <span class="muted">${docs.length} document${docs.length > 1 ? 's' : ''}${busy ? ' · ⏳ embedding in background…' : ''}</span>
+                <span class="spacer"></span>
+                <button class="btn primary" onclick="syncAll()" ${pendingCount ? '' : 'disabled'}>⟳ Sync all pending (${pendingCount})</button>
+            </div>`;
+
+            html += `<table class="doc-table">
+                <thead><tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Chunks</th>
+                    <th>Embedding models</th>
+                    <th>Status</th>
+                    <th>Uploaded</th>
+                    <th></th>
+                </tr></thead><tbody>`;
+
+            docs.forEach(doc => {
+                const icon = getFileIcon(doc.filename);
+                const cc = doc.chunk_counts || {};
+                const chunks = ['sentence_splitter', 'semantic_splitter', 'hierarchical_splitter', 'supermemory']
+                    .map(k => cc[k] ? cc[k].total : '—').join(' / ');
+                const date = doc.created_at ? new Date(doc.created_at).toLocaleDateString() : '';
+                const needsSync = doc.models.some(m => m.status === 'pending' || m.status === 'failed');
+                html += `<tr>
+                    <td><div class="doc-name-cell"><span class="doc-icon">${icon}</span> ${esc(doc.filename)}</div></td>
+                    <td>${(doc.file_size / 1024).toFixed(1)} KB</td>
+                    <td title="Sentence / Semantic / Hierarchical / Supermemory">${chunks}</td>
+                    <td><div class="model-chips">${modelChipsHtml(doc.models)}</div></td>
+                    <td><span class="status-badge status-${doc.status}">${doc.status}</span></td>
+                    <td style="color:var(--text-dim);font-size:13px;">${date}</td>
+                    <td style="white-space:nowrap;">
+                        ${needsSync ? `<button class="btn small" onclick="syncDoc('${doc.id}')" title="Embed missing / failed models in background">⟳ Sync</button>` : ''}
+                        <button class="icon-btn" onclick="openPreview('${doc.id}')" title="Preview">👁</button>
+                        <button class="icon-btn danger" onclick="deleteDoc('${doc.id}', '${esc(doc.filename).replace(/'/g, "\\'")}')" title="Delete">🗑</button>
+                    </td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+
+            if (busy && currentPage === 'documents') {
+                docsPollTimer = setTimeout(() => loadDocuments(true), 2000);
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    async function syncDoc(docId) {
+        try {
+            const r = await api(`/api/documents/${docId}/sync`, { method: 'POST' });
+            showToast(`Queued ${r.queued} model${r.queued === 1 ? '' : 's'} for embedding`, 'success');
+            loadDocuments(true);
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function syncAll() {
+        try {
+            const r = await api('/api/sync-all', { method: 'POST' });
+            showToast(`Queued ${r.queued} embedding job${r.queued === 1 ? '' : 's'}`, 'success');
+            loadDocuments(true);
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function deleteDoc(docId, filename) {
+        if (!confirm(`Permanently delete "${filename}"?\n\nThis removes the file, its chunks and all model vectors from the database.`)) return;
+        try {
+            await api(`/api/documents/${docId}`, { method: 'DELETE' });
+            showToast('Document deleted', 'success');
+            loadDocuments();
+        } catch (err) {
+            showToast('Failed to delete', 'error');
+        }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  MODELS PAGE
+    // ══════════════════════════════════════════════════
+
+    async function loadModelsPage() {
+        const container = document.getElementById('modelsContent');
+        container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading models...</div>`;
+        await loadModels();
+
+        let html = `<div class="toolbar">
+            <span class="muted">${models.length} embedding model${models.length === 1 ? '' : 's'} · active models are used for upload and search · ★ default is used when "Embed with all models" is off</span>
+        </div>
+        <div style="overflow-x:auto;"><table class="doc-table">
+            <thead><tr>
+                <th>Name</th><th>Model</th><th>Provider</th><th>Dim</th><th>Max tokens</th><th>API key</th>
+                <th>Docs not embedded</th><th>Active</th><th>Default</th><th></th>
+            </tr></thead><tbody>`;
+
+        models.forEach(m => {
+            html += `<tr>
+                <td><strong>${esc(m.display_name)}</strong></td>
+                <td style="font-size:13px;color:var(--text-dim);">${esc(m.model_name)}${m.base_url ? `<br><span style="font-size:11px">${esc(m.base_url)}</span>` : ''}</td>
+                <td><span class="mode-badge">${m.provider === 'local' ? '💻 Local' : '🔑 API'}</span></td>
+                <td>${m.dimensions || '—'}</td>
+                <td>${m.max_input_tokens || '—'}</td>
+                <td style="font-size:12px;color:var(--text-dim);">${m.provider === 'openai' ? esc(m.api_key_hint || '⚠ missing') : '—'}</td>
+                <td>${m.missing_docs ? `<span style="color:var(--orange)">${m.missing_docs}</span>` : '<span style="color:var(--green)">0</span>'}</td>
+                <td><label class="switch"><input type="checkbox" ${m.active ? 'checked' : ''} ${m.is_default ? 'disabled' : ''}
+                        onchange="updateModel(${m.id}, {active: this.checked})"><span class="slider"></span></label></td>
+                <td>${m.is_default ? '★' : `<button class="btn small" onclick="updateModel(${m.id}, {is_default: true})">Set</button>`}</td>
+                <td style="white-space:nowrap;">
+                    <button class="btn small" onclick="testModel(${m.id}, this)">Test</button>
+                    <button class="btn small" onclick="openEditModel(${m.id})">Edit</button>
+                    <button class="btn small" onclick="retestModel(${m.id}, this)" title="Score this model on every rated question it hasn't answered yet">Re-test rated</button>
+                    ${m.is_default ? '' : `<button class="icon-btn danger" onclick="deleteModel(${m.id})" title="Delete">🗑</button>`}
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table></div>';
+
+        html += `<div class="analytics-card" style="margin-top:28px;max-width:760px;">
+            <h3>➕ Add embedding model</h3>
+            <div class="form-grid">
+                <label>Provider</label>
+                <select id="newProvider" onchange="toggleProviderFields()">
+                    <option value="local">💻 Local — Hugging Face / sentence-transformers (free)</option>
+                    <option value="openai">🔑 API — OpenAI or OpenAI-compatible (needs key)</option>
+                </select>
+                <label>Model name *</label>
+                <input id="newModelName" placeholder="e.g. BAAI/bge-large-en-v1.5  or  text-embedding-3-large">
+                <label>Display name</label>
+                <input id="newDisplayName" placeholder="optional — e.g. bge-large">
+                <label class="api-field">API key *</label>
+                <input class="api-field" id="newApiKey" type="password" autocomplete="off" placeholder="sk-...">
+                <label class="api-field">Base URL</label>
+                <input class="api-field" id="newBaseUrl" placeholder="optional — defaults to https://api.openai.com/v1">
+                <label>Query prefix</label>
+                <textarea id="newQueryPrompt" placeholder="optional — text added before every question, e.g. 'query: '"></textarea>
+                <label>Document prefix</label>
+                <textarea id="newDocPrompt" placeholder="optional — text added before every chunk, e.g. 'passage: '"></textarea>
+                <label>Output dimensions</label>
+                <input id="newOutDims" type="number" min="16" placeholder="optional — e.g. 512; only for Matryoshka (MRL) models">
+                <div class="form-hint">Keeps the first N numbers of each vector. Works for Qwen3-Embedding, EmbeddingGemma and OpenAI text-embedding-3. Add the same model again with another size to compare.</div>
+                <label>Max input tokens</label>
+                <input id="newMaxTokens" type="number" min="1" placeholder="optional — e.g. 2048; longer chunks are cut to fit">
+                <div class="form-hint">Set this when the API rejects long texts ("maximum context length" errors). Local models cut automatically.</div>
+                <span></span>
+                <div><button class="btn primary" id="addModelBtn" onclick="addModel()">Add model</button>
+                    <span class="muted" id="addModelStatus" style="margin-left:10px;"></span></div>
+            </div>
+            <p class="muted" style="margin-top:14px;">The vector size is detected automatically. After adding, go to Documents → <strong>Sync all pending</strong> to embed existing documents with the new model.</p>
+        </div>`;
+
+        container.innerHTML = html;
+        toggleProviderFields();
+    }
+
+    function toggleProviderFields() {
+        const isApi = document.getElementById('newProvider').value === 'openai';
+        document.querySelectorAll('.api-field').forEach(el => el.style.display = isApi ? '' : 'none');
+    }
+
+    async function addModel() {
+        const btn = document.getElementById('addModelBtn');
+        const status = document.getElementById('addModelStatus');
+        const provider = document.getElementById('newProvider').value;
+        const body = {
+            provider,
+            model_name: document.getElementById('newModelName').value.trim(),
+            display_name: document.getElementById('newDisplayName').value.trim() || null,
+            api_key: provider === 'openai' ? document.getElementById('newApiKey').value.trim() || null : null,
+            base_url: provider === 'openai' ? document.getElementById('newBaseUrl').value.trim() || null : null,
+            query_prompt: document.getElementById('newQueryPrompt').value,
+            doc_prompt: document.getElementById('newDocPrompt').value,
+            max_input_tokens: parseInt(document.getElementById('newMaxTokens').value) || null,
+            output_dimensions: parseInt(document.getElementById('newOutDims').value) || null,
+        };
+        if (!body.model_name) { showToast('Model name is required', 'error'); return; }
+
+        btn.disabled = true;
+        status.textContent = provider === 'local'
+            ? '⏳ Downloading & loading model — large models can take a few minutes...'
+            : '⏳ Testing API connection...';
+        try {
+            const m = await api('/api/models', { json: body });
+            showToast(`Added ${m.display_name} (${m.dimensions} dimensions)`, 'success');
+            loadModelsPage();
+        } catch (err) {
+            status.textContent = '';
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function updateModel(id, fields) {
+        try {
+            await api(`/api/models/${id}`, { method: 'PATCH', json: fields });
+            showToast('Model updated', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+        if (currentPage === 'models') loadModelsPage();
+    }
+
+    async function testModel(id, btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳';
+        try {
+            const r = await api(`/api/models/${id}/test`, { method: 'POST' });
+            if (r.ok) showToast(`✓ Works — ${r.dimensions} dimensions, ${r.ms} ms`, 'success');
+            else showToast(`✗ ${r.error}`, 'error');
+        } catch (err) { showToast(err.message, 'error'); }
+        loadModelsPage();
+    }
+
+    async function retestModel(id, btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Running...';
+        try {
+            const r = await api(`/api/models/${id}/retest`, { method: 'POST' });
+            showToast(r.retested ? `Scored on ${r.retested} more rated question${r.retested > 1 ? 's' : ''}` : 'Already scored on every rated question', 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+        btn.disabled = false;
+        btn.textContent = 'Re-test rated';
+    }
+
+    async function deleteModel(id) {
+        if (!confirm(`Delete "${modelName(id)}"?\n\nAll of its vectors and votes are removed. Past searches keep their saved results.`)) return;
+        try {
+            await api(`/api/models/${id}`, { method: 'DELETE' });
+            showToast('Model deleted', 'success');
+            loadModelsPage();
+        } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function openEditModel(id) {
+        const m = models.find(m => m.id === id);
+        document.getElementById('previewTitle').textContent = `Edit ${m.display_name}`;
+        document.getElementById('previewIcon').textContent = '🧠';
+        document.getElementById('previewBody').innerHTML = `
+            <div class="form-grid">
+                <label>Model</label><div class="muted">${esc(m.model_name)} (${m.provider})${m.output_dimensions ? ` · shortened to ${m.output_dimensions} dimensions` : ''}</div>
+                <label>Display name</label><input id="editDisplayName" value="${esc(m.display_name)}">
+                ${m.provider === 'openai' ? `
+                    <label>API key</label><input id="editApiKey" type="password" autocomplete="off" placeholder="leave empty to keep current (${esc(m.api_key_hint || 'none')})">
+                    <label>Base URL</label><input id="editBaseUrl" value="${esc(m.base_url || '')}" placeholder="https://api.openai.com/v1">` : ''}
+                <label>Query prefix</label><textarea id="editQueryPrompt">${esc(m.query_prompt)}</textarea>
+                <label>Max input tokens</label><input id="editMaxTokens" type="number" min="0" value="${m.max_input_tokens || ''}" placeholder="empty = no limit">
+                <label>Document prefix</label><div class="muted">${esc(m.doc_prompt) || '(none)'} — fixed, because stored vectors were made with it</div>
+                <span></span><div><button class="btn primary" onclick="saveEditModel(${m.id})">Save</button></div>
+            </div>`;
+        document.getElementById('previewModal').classList.add('open');
+    }
+
+    async function saveEditModel(id) {
+        const fields = {
+            display_name: document.getElementById('editDisplayName').value.trim(),
+            query_prompt: document.getElementById('editQueryPrompt').value,
+            max_input_tokens: parseInt(document.getElementById('editMaxTokens').value) || 0,
+        };
+        const key = document.getElementById('editApiKey');
+        if (key && key.value.trim()) fields.api_key = key.value.trim();
+        const base = document.getElementById('editBaseUrl');
+        if (base) fields.base_url = base.value.trim() || null;
+        closePreview();
+        await updateModel(id, fields);
+    }
+
+    // ══════════════════════════════════════════════════
+    //  HISTORY PAGE (flat list)
+    // ══════════════════════════════════════════════════
+
+    async function loadHistory() {
+        const container = document.getElementById('historyContent');
+        container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading history...</div>`;
+
+        try {
+            const items = await api('/api/history');
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">📜</div>
+                    <div>No search history yet</div>
+                    <p style="color:var(--text-dim);margin-top:8px;">Search across your documents to see history here</p>
+                </div>`;
+                return;
+            }
+
+            let html = '';
+            items.forEach(s => {
+                const time = s.created_at ? formatTime(s.created_at) : '';
+                html += `
+                    <div class="history-item" onclick="loadSearchDetail(${s.id})">
+                        <span style="font-size:18px;">🔍</span>
+                        <span class="query-text">${esc(s.query)}</span>
+                        <span class="mode-badge">${s.mode === 'models' ? '🧠 Models' : '🧩 Strategies'}</span>
+                        ${s.rated ? '<span class="rated-badge">✓ Rated</span>' : ''}
+                        <span class="query-time">${time}</span>
+                        <span class="arrow">→</span>
+                    </div>`;
+            });
+            container.innerHTML = html;
+        } catch (err) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    async function loadSearchDetail(searchId) {
+        showPage('detail', true);
+        const container = document.getElementById('detailContent');
+        container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading...</div>`;
+
+        try {
+            const data = await api(`/api/history/${searchId}`);
+            data.search_id = data.id;
+
+            const time = data.created_at ? formatTime(data.created_at) : '';
+            container.innerHTML = `
+                <div class="detail-header">
+                    <button class="detail-back" onclick="showPage('history')">← Back</button>
+                    <div>
+                        <div class="detail-query">"${esc(data.query)}"</div>
+                        <div class="detail-meta">Search #${data.id} · ${data.mode === 'models' ? 'Embedding Model Comparison' : 'Strategy Comparison'} · ${time}</div>
+                    </div>
+                </div>
+                <div id="detailResults"></div>
+            `;
+            renderSearch(data, 'detailResults');
+        } catch (err) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  ANALYTICS PAGE
+    // ══════════════════════════════════════════════════
+
+    function setAnalyticsMode(mode) {
+        analyticsMode = mode;
+        document.querySelectorAll('.subtab[data-amode]').forEach(b => b.classList.toggle('active', b.dataset.amode === mode));
+        loadAnalytics();
+    }
+
+    function loadAnalytics() {
+        if (analyticsMode === 'models') loadModelAnalytics();
+        else loadStrategyAnalytics();
+    }
+
+    const pct = v => v === null || v === undefined ? '—' : `${Math.round(v * 100)}%`;
+    let modelAnalytics = null;
+    let rerankerAnalytics = null;
+    let chartMetric = 'top1';
+
+    // ── Reranker Impact: the same searches scored before (vector) and after reranking
+    function rerankerCardHtml() {
+        const rows = rerankerAnalytics?.rows || [];
+        if (!rows.length) return '';
+        const delta = (b, a, isMrr) => {
+            const d = a - b;
+            const txt = isMrr ? (d >= 0 ? '+' : '') + d.toFixed(3) : (d >= 0 ? '+' : '') + Math.round(d * 100) + ' pts';
+            const color = Math.abs(d) < (isMrr ? 0.01 : 0.01) ? 'var(--text-dim)' : d > 0 ? 'var(--green)' : 'var(--red)';
+            return `<div style="font-size:11px;color:${color};font-weight:600">${txt}</div>`;
+        };
+        const metric = (r, k, isMrr) => {
+            const f = v => isMrr ? v.toFixed(3) : pct(v);
+            return `<td>${f(r.before[k])} → <strong>${f(r.after[k])}</strong>${delta(r.before[k], r.after[k], isMrr)}</td>`;
+        };
+        let html = `<div class="analytics-card full-width" style="margin-bottom:20px;">
+            <h3>↕ Reranker Impact — Qwen3-Reranker-4B
+                <span class="muted" style="font-weight:400">— same rated searches, plain vector ranking → after reranking</span></h3>
+            <div style="overflow-x:auto;"><table class="query-table">
+            <thead><tr><th>Model</th><th>Candidates</th><th>Questions</th><th>Top-1</th><th>Top-3</th><th>Top-5</th><th>MRR</th>
+                <th>Improved / Worse / Same</th><th>Added ms</th></tr></thead><tbody>`;
+        for (const r of rows) {
+            html += `<tr><td><strong>${esc(r.name)}</strong></td><td>${r.candidates ?? '—'}</td><td>${r.questions}</td>
+                ${metric(r, 'top1')}${metric(r, 'top3')}${metric(r, 'top5')}${metric(r, 'mrr', true)}
+                <td><span style="color:var(--green)">▲ ${r.improved}</span> / <span style="color:var(--red)">▼ ${r.worse}</span> / ${r.same}</td>
+                <td>+${Math.round(r.rerank_ms)} ms</td></tr>`;
+        }
+        html += `</tbody></table></div>
+            <p class="muted" style="margin-top:8px;font-size:12px;">Improved = correct chunk ranked higher after reranking (or found when vector search missed it in its top 10).
+            Worse = ranked lower. The leaderboard below always uses plain vector rankings, so the two are never mixed.
+            ${rerankerAnalytics.rated_questions < 20 ? '<span style="color:var(--orange)">⚠ Fewer than 20 rated reranked questions — low confidence.</span>' : ''}</p>
+        </div>`;
+        return html;
+    }
+
+    async function loadModelAnalytics() {
+        const container = document.getElementById('analyticsContent');
+        container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading analytics...</div>`;
+        try {
+            [modelAnalytics, rerankerAnalytics] = await Promise.all([
+                api('/api/analytics/models'), api('/api/analytics/reranker')]);
+            renderModelAnalytics();
+        } catch (err) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    function renderModelAnalytics() {
+        const data = modelAnalytics;
+        const container = document.getElementById('analyticsContent');
+        const lb = data.leaderboard;
+        const scored = lb.filter(m => m.top1 !== null);
+
+        if (!data.rated_questions && !data.total_votes && !lb.some(m => m.sec_per_chunk)) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">📊</div>
+                <div>No model analytics yet</div>
+                <p style="color:var(--text-dim);margin-top:8px;">In Playground → Embedding Model Comparison, ask questions and mark the correct chunks ✓ Relevant.</p>
+            </div>`;
+            return;
+        }
+
+        let html = `<div style="margin-bottom:20px;color:var(--text-dim);font-size:14px;">
+            Accuracy based on <strong style="color:var(--text)">${data.rated_questions}</strong> rated question${data.rated_questions === 1 ? '' : 's'}
+            · <strong style="color:var(--text)">${data.total_votes}</strong> 👍 vote${data.total_votes === 1 ? '' : 's'}
+            ${data.rated_questions < 20 ? ' · <span style="color:var(--orange)">⚠ Low confidence — rate at least 20 questions before trusting small differences</span>' : ''}
+        </div>`;
+
+        // ── Best model cards
+        const best = (list, fn) => list.length ? list.reduce((a, b) => fn(b) > fn(a) ? b : a) : null;
+        const accurate = best(scored, m => m.top1 * 1000 + m.mrr);
+        const timed = lb.filter(m => m.sec_per_chunk);
+        const fastest = best(timed, m => -m.sec_per_chunk);
+        const choice = data.total_votes ? best(lb, m => m.votes) : null;
+        const value = accurate ? best(scored.filter(m => m.sec_per_chunk && m.top1 >= accurate.top1 - 0.03), m => -m.sec_per_chunk) : null;
+
+        const card = (label, m, sub) => `<div class="best-card">
+            <div class="label">${label}</div>
+            <div class="value">${m ? esc(m.name) : '—'}</div>
+            <div class="sub">${m ? sub : 'not enough data'}</div></div>`;
+        html += `<h3 style="font-size:15px;margin-bottom:12px;">🏆 Best Model</h3><div class="best-cards">
+            ${card('Most Accurate', accurate, accurate ? `${pct(accurate.top1)} Top-1 · MRR ${accurate.mrr.toFixed(2)}` : '')}
+            ${card('Fastest', fastest, fastest ? `${fastest.sec_per_chunk.toFixed(3)} s / chunk` : '')}
+            ${card("Users' Choice", choice, choice ? `${pct(choice.vote_pct)} of votes` : '')}
+            ${card('Best Value', value, value ? `${pct(value.top1)} Top-1 at ${value.sec_per_chunk.toFixed(3)} s / chunk` : '')}
+        </div>`;
+
+        html += rerankerCardHtml();
+        html += '<div class="analytics-grid">';
+
+        // ── Leaderboard
+        const maxOf = key => Math.max(...scored.map(m => m[key] ?? -1));
+        const cell = (m, key, fmt) => `<td class="${m[key] !== null && scored.length > 1 && m[key] === maxOf(key) ? 'cell-best' : ''}">${fmt(m[key])}</td>`;
+        html += `<div class="analytics-card full-width">
+            <h3>📋 Accuracy Leaderboard <span class="muted" style="font-weight:400">— click a row to see each question</span></h3>
+            <div style="overflow-x:auto;"><table class="query-table">
+            <thead><tr><th>#</th><th>Model</th><th>Accuracy Top-1</th><th>Top-3</th><th>Top-5</th><th>MRR</th>
+                <th>Right Doc</th><th>Rated</th><th>s / chunk</th><th>Query ms</th><th>👍 Votes</th></tr></thead><tbody>`;
+        lb.forEach((m, i) => {
+            const medal = m.top1 === null ? '' : ['🥇', '🥈', '🥉'][i] || i + 1;
+            html += `<tr class="lb-row" onclick="togglePerQuestion(${m.model_id})">
+                <td>${medal}</td>
+                <td><strong>${esc(m.name)}</strong>${m.is_default ? ' ★' : ''}${m.active ? '' : ' <span class="muted">(inactive)</span>'}
+                    <div class="muted" style="font-size:11px">${esc(m.model_name)}${m.dimensions ? ' · ' + m.dimensions + 'd' : ''}</div></td>
+                ${cell(m, 'top1', pct)}${cell(m, 'top3', pct)}${cell(m, 'top5', pct)}
+                ${cell(m, 'mrr', v => v === null ? '—' : v.toFixed(3))}${cell(m, 'doc1', pct)}
+                <td>${m.rated}</td>
+                <td>${m.sec_per_chunk ? m.sec_per_chunk.toFixed(3) : '—'}</td>
+                <td>${m.query_ms ? Math.round(m.query_ms) : '—'}</td>
+                <td>${m.votes}</td>
+            </tr>
+            <tr id="pq-${m.model_id}" style="display:none"><td></td><td colspan="10"><div class="pq-list">${
+                m.per_question.map(q => `<span class="pq ${q.rank === 1 ? 'hit' : q.rank ? 'near' : 'miss'}" title="${esc(q.query)}"
+                    onclick="loadSearchDetail(${q.search_id})">${q.rank === 1 ? '✓' : q.rank ? '#' + q.rank : '✗'} ${esc(q.query)}</span>`).join('')
+                || '<span class="muted">No rated questions for this model yet — use "Re-test rated" in the Models tab</span>'
+            }</div></td></tr>`;
+        });
+        html += '</tbody></table></div></div>';
+
+        // ── Accuracy chart
+        const metricLabels = { top1: 'Top-1', top3: 'Top-3', top5: 'Top-5', mrr: 'MRR' };
+        html += `<div class="analytics-card">
+            <h3>📊 Accuracy Chart
+                <span class="metric-toggle">${Object.entries(metricLabels).map(([k, l]) =>
+                    `<button class="btn small ${chartMetric === k ? 'on' : ''}" onclick="chartMetric='${k}';renderModelAnalytics()">${l}</button>`).join('')}</span>
+            </h3>`;
+        const chartRows = [...scored].sort((a, b) => b[chartMetric] - a[chartMetric]);
+        chartRows.forEach((m, i) => {
+            const v = m[chartMetric];
+            const label = chartMetric === 'mrr' ? v.toFixed(3) : pct(v);
+            html += `<div class="score-row">
+                <div class="score-name">${esc(m.name)}</div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:${v * 100}%;background:${i === 0 ? 'var(--green)' : 'var(--accent)'};">${label}</div></div>
+            </div>`;
+        });
+        if (!chartRows.length) html += '<div class="muted">Mark chunks ✓ Relevant to see accuracy.</div>';
+        html += '</div>';
+
+        // ── Accuracy vs speed scatter
+        html += `<div class="analytics-card"><h3>⚡ Accuracy vs Speed <span class="muted" style="font-weight:400">— top-left = best value</span></h3>${scatterSvg(scored.filter(m => m.sec_per_chunk))}</div>`;
+
+        // ── Accuracy by document
+        const docModels = lb.filter(m => data.doc_accuracy.some(d => d.models[m.model_id] !== undefined));
+        html += `<div class="analytics-card"><h3>📁 Accuracy by Document (Top-1)</h3>`;
+        if (data.doc_accuracy.length) {
+            html += `<div style="overflow-x:auto;"><table class="query-table"><thead><tr><th>Document</th>${docModels.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>`;
+            data.doc_accuracy.forEach(d => {
+                const vals = docModels.map(m => d.models[m.model_id]);
+                const top = Math.max(...vals.filter(v => v !== undefined));
+                html += `<tr><td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(d.filename)}">${getFileIcon(d.filename)} ${esc(d.filename)}</td>
+                    ${vals.map(v => `<td class="${v === top && docModels.length > 1 ? 'cell-best' : ''}">${pct(v)}</td>`).join('')}</tr>`;
+            });
+            html += '</tbody></table></div>';
+        } else {
+            html += '<div class="muted">No ✓ marks yet.</div>';
+        }
+        html += '</div>';
+
+        // ── User votes
+        html += `<div class="analytics-card"><h3>👍 User Votes <span class="muted" style="font-weight:400">— ${data.total_votes} vote${data.total_votes === 1 ? '' : 's'}</span></h3>`;
+        const voted = [...lb].filter(m => m.votes).sort((a, b) => b.votes - a.votes);
+        voted.forEach((m, i) => {
+            html += `<div class="score-row">
+                <div class="score-name">${esc(m.name)}</div>
+                <div class="score-bar-track"><div class="score-bar-fill" style="width:${m.vote_pct * 100}%;background:${i === 0 ? 'var(--green)' : 'var(--blue)'};">${pct(m.vote_pct)}</div></div>
+                <div class="score-meta">${m.votes} vote${m.votes > 1 ? 's' : ''}</div>
+            </div>`;
+        });
+        if (!voted.length) html += '<div class="muted">Click 👍 Best answer on a model column to vote.</div>';
+        html += '</div>';
+
+        // ── Questions every model missed
+        if (data.all_missed.length) {
+            html += `<div class="analytics-card full-width"><h3>⚠️ Questions All Models Missed (not in Top-10)</h3>`;
+            data.all_missed.forEach(q => {
+                html += `<div class="alert-item" style="cursor:pointer" onclick="loadSearchDetail(${q.search_id})">
+                    <div class="alert-query">✗ "${esc(q.query)}"</div>
+                    <div class="alert-scores">${q.none_correct ? 'Marked "None are correct"' : 'Relevant chunk not returned by any model'} · view search →</div>
+                </div>`;
+            });
+            html += '</div>';
+        }
+
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function togglePerQuestion(modelId) {
+        const row = document.getElementById(`pq-${modelId}`);
+        row.style.display = row.style.display === 'none' ? '' : 'none';
+    }
+
+    function scatterSvg(points) {
+        if (!points.length) return '<div class="muted">Needs rated questions and embedded documents.</div>';
+        const W = 460, H = 240, L = 48, B = 34, T = 14, R = 20;
+        const xs = points.map(p => p.sec_per_chunk);
+        const ys = points.map(p => p.top1);
+        const xMax = Math.max(...xs) * 1.15 || 1;
+        const yMin = Math.max(0, Math.min(...ys) - 0.1), yMax = Math.min(1, Math.max(...ys) + 0.1);
+        const x = v => L + (v / xMax) * (W - L - R);
+        const y = v => T + (1 - (v - yMin) / ((yMax - yMin) || 1)) * (H - T - B);
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-size:11px;">
+            <line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="var(--border)"/>
+            <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--border)"/>
+            <text x="${(W + L) / 2}" y="${H - 6}" fill="var(--text-dim)" text-anchor="middle">seconds per chunk (lower = faster)</text>
+            <text x="12" y="${(H - B + T) / 2}" fill="var(--text-dim)" text-anchor="middle" transform="rotate(-90 12 ${(H - B + T) / 2})">Top-1 accuracy</text>
+            <text x="${L - 6}" y="${y(yMax) + 4}" fill="var(--text-dim)" text-anchor="end">${pct(yMax)}</text>
+            <text x="${L - 6}" y="${y(yMin) + 4}" fill="var(--text-dim)" text-anchor="end">${pct(yMin)}</text>
+            <text x="${W - R}" y="${H - B + 14}" fill="var(--text-dim)" text-anchor="end">${xMax.toFixed(2)}s</text>
+            <text x="${L}" y="${H - B + 14}" fill="var(--text-dim)">0</text>`;
+        points.forEach(p => {
+            const cx = x(p.sec_per_chunk), cy = y(p.top1);
+            const anchor = cx > W * 0.7 ? 'end' : 'start';
+            svg += `<circle cx="${cx}" cy="${cy}" r="6" fill="var(--accent)"><title>${esc(p.name)}: ${pct(p.top1)} · ${p.sec_per_chunk.toFixed(3)} s/chunk</title></circle>
+                <text x="${anchor === 'end' ? cx - 10 : cx + 10}" y="${cy + 4}" fill="var(--text)" text-anchor="${anchor}">${esc(p.name)}</text>`;
+        });
+        return svg + '</svg>';
+    }
+
+    async function loadStrategyAnalytics() {
+        const container = document.getElementById('analyticsContent');
+        container.innerHTML = `<div class="loading"><div class="spinner"></div>Loading analytics...</div>`;
+
+        try {
+            const data = await api('/api/analytics');
+
+            if (data.total_queries === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">📊</div>
+                    <div>No strategy analytics yet</div>
+                    <p style="color:var(--text-dim);margin-top:8px;">Search in Playground → Strategy Comparison to generate analytics</p>
+                </div>`;
+                return;
+            }
+
+            let html = `<div style="margin-bottom:20px;color:var(--text-dim);font-size:14px;">
+                Based on <strong style="color:var(--text)">${data.total_queries}</strong> strategy comparison searches across all documents
+            </div>`;
+
+            html += '<div class="analytics-grid">';
+
+            // Scoreboard
+            if (data.scoreboard && data.scoreboard.length > 0) {
+                const maxWins = Math.max(...data.scoreboard.map(s => s.wins));
+                html += `<div class="analytics-card">
+                    <h3>🏆 Strategy Scoreboard</h3>`;
+                data.scoreboard.forEach(s => {
+                    const p = (s.avg_score * 100).toFixed(1);
+                    html += `<div class="score-row">
+                        <div class="score-name">${esc(s.name)} ${s.wins === maxWins ? '<span class="win-badge">👑 Leader</span>' : ''}</div>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" style="width:${p}%;background:${simColor(s.avg_score)};">${p}%</div>
+                        </div>
+                        <div class="score-meta">${s.wins} wins</div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            // Document Coverage
+            if (data.doc_coverage && data.doc_coverage.length > 0) {
+                html += `<div class="analytics-card">
+                    <h3>📁 Document Coverage</h3>`;
+                data.doc_coverage.forEach(d => {
+                    html += `<div class="coverage-row">
+                        <div class="coverage-name">${getFileIcon(d.filename)} ${esc(d.filename)}</div>
+                        <div class="coverage-bar-track">
+                            <div class="coverage-bar-fill" style="width:${d.pct}%;"></div>
+                        </div>
+                        <div class="coverage-pct">${d.pct}% (${d.count})</div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            // Chunk size distribution
+            if (data.chunk_distribution) {
+                const colors = ['var(--accent)', 'var(--green)', 'var(--orange)', 'var(--blue)', 'var(--red)'];
+                for (const [key, dist] of Object.entries(data.chunk_distribution)) {
+                    html += `<div class="analytics-card">
+                        <h3>📐 ${esc(dist.name)} — Chunk Sizes</h3>`;
+
+                    if (dist.buckets) {
+                        html += `<div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">
+                            ${dist.total} chunks · avg ${dist.avg} chars · range ${dist.min}–${dist.max}
+                        </div>`;
+                        const maxBucket = Math.max(...Object.values(dist.buckets));
+                        Object.entries(dist.buckets).forEach(([label, count], i) => {
+                            const p = maxBucket > 0 ? (count / maxBucket * 100) : 0;
+                            html += `<div class="bucket-row">
+                                <div class="bucket-label">${label}</div>
+                                <div class="bucket-bar-track">
+                                    <div class="bucket-bar-fill" style="width:${p}%;background:${colors[i % colors.length]};"></div>
+                                </div>
+                                <div class="bucket-count">${count}</div>
+                            </div>`;
+                        });
+                    } else if (dist.levels) {
+                        for (const [level, info] of Object.entries(dist.levels)) {
+                            html += `<div style="font-size:13px;margin:8px 0 4px;">
+                                <strong>${level}</strong>:
+                                <span style="color:var(--text-dim)">${info.count} nodes · avg ${info.avg} chars · range ${info.min}–${info.max}</span>
+                            </div>`;
+                        }
+                    }
+                    html += '</div>';
+                }
+            }
+
+            // Low score alerts
+            if (data.low_score_queries && data.low_score_queries.length > 0) {
+                html += `<div class="analytics-card full-width">
+                    <h3>⚠️ Low Score Alerts (all strategies &lt; 50%)</h3>`;
+                data.low_score_queries.forEach(q => {
+                    const scores = Object.entries(q.scores).map(([k, v]) =>
+                        `${k.replace('_splitter', '')}: ${(v * 100).toFixed(1)}%`
+                    ).join(' · ');
+                    html += `<div class="alert-item">
+                        <div class="alert-query">"${esc(q.query)}"</div>
+                        <div class="alert-scores">${scores}</div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
+
+            // Query history table
+            if (data.query_details && data.query_details.length > 0) {
+                const stratNames = { sentence_splitter: 'Sentence', semantic_splitter: 'Semantic', hierarchical_splitter: 'Hierarchical', supermemory: 'Supermemory' };
+                html += `<div class="analytics-card full-width">
+                    <h3>📋 Query Details</h3>
+                    <div style="overflow-x:auto;">
+                    <table class="query-table">
+                        <thead><tr>
+                            <th>#</th><th>Query</th><th>Model</th>
+                            <th>Sentence</th><th>Semantic</th><th>Hierarchical</th><th>Supermemory</th>
+                            <th>Winner</th>
+                        </tr></thead><tbody>`;
+                data.query_details.forEach((q, i) => {
+                    html += `<tr>
+                        <td>${i + 1}</td>
+                        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(q.query)}</td>
+                        <td class="muted">${esc(q.model || '')}</td>`;
+                    for (const key of ['sentence_splitter', 'semantic_splitter', 'hierarchical_splitter', 'supermemory']) {
+                        const score = q.scores[key];
+                        const isWinner = key === q.best_strategy;
+                        if (score !== undefined) {
+                            html += `<td class="${isWinner ? 'winner' : ''}" style="color:${simColor(score)};">
+                                ${(score * 100).toFixed(1)}%</td>`;
+                        } else {
+                            html += '<td>—</td>';
+                        }
+                    }
+                    html += `<td>${stratNames[q.best_strategy] || '—'}</td></tr>`;
+                });
+                html += '</tbody></table></div></div>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        } catch (err) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>${esc(err.message)}</div></div>`;
+        }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  FILE PREVIEW
+    // ══════════════════════════════════════════════════
+
+    async function openPreview(docId) {
+        const modal = document.getElementById('previewModal');
+        const body = document.getElementById('previewBody');
+        body.innerHTML = `<div class="loading"><div class="spinner"></div>Loading preview...</div>`;
+        modal.classList.add('open');
+
+        try {
+            const res = await fetch(`/api/documents/${docId}/preview`);
+
+            if (res.headers.get('content-type')?.includes('application/pdf')) {
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                body.innerHTML = `<iframe src="${url}"></iframe>`;
+                document.getElementById('previewTitle').textContent = 'PDF Preview';
+                document.getElementById('previewIcon').textContent = '📕';
+            } else {
+                const data = await res.json();
+                body.innerHTML = `<pre>${esc(data.content)}</pre>`;
+                document.getElementById('previewTitle').textContent = data.filename;
+                document.getElementById('previewIcon').textContent = getFileIcon(data.filename);
+            }
+        } catch (err) {
+            body.innerHTML = `<div class="empty-state"><div class="icon">❌</div><div>Failed to load preview</div></div>`;
+        }
+    }
+
+    function closePreview() {
+        document.getElementById('previewModal').classList.remove('open');
+    }
+
+    // Close on overlay click
+    document.getElementById('previewModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closePreview();
+    });
+
+    // ══════════════════════════════════════════════════
+    //  UTILITIES
+    // ══════════════════════════════════════════════════
+
+    function esc(str) {
+        if (str === null || str === undefined) return '';
+        const d = document.createElement('div');
+        d.textContent = String(str);
+        return d.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    function getFileIcon(filename) {
+        const ext = filename.split('.').pop().toLowerCase();
+        const icons = {
+            pdf: '📕', txt: '📝', md: '📝', docx: '📘', doc: '📘',
+            html: '🌐', csv: '📊', xlsx: '📊', xls: '📊', pptx: '📙', ppt: '📙',
+        };
+        return icons[ext] || '📄';
+    }
+
+    function formatTime(isoStr) {
+        const d = new Date(isoStr);
+        const now = new Date();
+        const diff = now - d;
+        if (diff < 60000) return 'Just now';
+        if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+        if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+
+    // ── Init
+    loadEmbedAll();
+    showEmptyResults();
+    loadModels();
+</script>
+
+</body>
+</html>

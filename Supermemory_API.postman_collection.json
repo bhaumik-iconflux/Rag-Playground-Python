@@ -1,0 +1,942 @@
+{
+  "info": {
+    "name": "Supermemory API — Self-Hosted (iconflux.dev)",
+    "description": "Complete Postman collection for testing self-hosted Supermemory at supermemory.iconflux.dev.\n\nSetup:\n1. Set the `base_url` variable to your Supermemory instance URL\n2. Set the `api_key` variable to your API key\n3. Set `container_tag` to isolate your test data\n\nWorkflow:\n- Start with Health Check\n- Add a document (text or file)\n- Check processing status\n- Search once processing is done\n- Try profile and memory endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://supermemory.iconflux.dev",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "sm_FgWiE7LG7QmEW38c1Ftxii_x4GE15CAeEczzOGB0ZQtV3ttH90A0dmnWMatLGAq9GisJ3gLFRJiAca8r4Pmm58e",
+      "type": "string"
+    },
+    {
+      "key": "container_tag",
+      "value": "postman-test",
+      "type": "string"
+    },
+    {
+      "key": "document_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "🏥 Health & Setup",
+      "description": "Check connectivity and organization settings",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "Check if the Supermemory instance is reachable. Returns the dashboard HTML page (200 = alive)."
+          }
+        },
+        {
+          "name": "Get OpenAPI Spec",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/openapi",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "openapi"]
+            },
+            "description": "Returns the full OpenAPI 3.1 specification for all endpoints."
+          }
+        },
+        {
+          "name": "Get Org Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/settings",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "settings"]
+            },
+            "description": "Get current organization settings including embedding model, processing modes, etc."
+          }
+        },
+        {
+          "name": "Update Org Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contextPrompt\": \"This is a RAG playground for comparing chunking strategies.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/settings",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "settings"]
+            },
+            "description": "Update organization settings. contextPrompt guides how Supermemory processes your content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📥 Ingest — Documents",
+      "description": "Add content to Supermemory. Documents go through: queued → extracting → chunking → embedding → indexing → done → dreaming.",
+      "item": [
+        {
+          "name": "Add Text Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('document_id', json.id);",
+                  "    console.log('Saved document_id: ' + json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Python is a high-level, general-purpose programming language. Its design philosophy emphasizes code readability with the use of significant indentation. Python supports multiple programming paradigms, including structured, object-oriented and functional programming. It was created by Guido van Rossum and first released in 1991.\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"customId\": \"test-python-doc\",\n  \"metadata\": {\n    \"filename\": \"python-intro.txt\",\n    \"source\": \"postman-test\",\n    \"category\": \"programming\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents"]
+            },
+            "description": "Add a text document. Returns {id, status: 'queued'}.\n\nThe `customId` enables idempotent updates — sending the same customId updates the existing document instead of creating a duplicate.\n\n**Auto-saves** the returned `id` to the `document_id` collection variable."
+          }
+        },
+        {
+          "name": "Add URL Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('document_id', json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"https://en.wikipedia.org/wiki/Retrieval-augmented_generation\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"customId\": \"wiki-rag\",\n  \"metadata\": {\n    \"source\": \"wikipedia\",\n    \"topic\": \"RAG\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents"]
+            },
+            "description": "Add a URL — Supermemory crawls and processes the page content automatically."
+          }
+        },
+        {
+          "name": "Upload File (Binary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('document_id', json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Select a file (PDF, TXT, DOCX, etc.)"
+                },
+                {
+                  "key": "containerTag",
+                  "value": "{{container_tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "customId",
+                  "value": "uploaded-file-001",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents/file",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "file"]
+            },
+            "description": "Upload a binary file. Supermemory handles parsing (OCR for images, transcription for audio/video, text extraction for PDFs).\n\n⚠️ If you get 413 (Request Entity Too Large), the nginx reverse proxy needs `client_max_body_size` increased."
+          }
+        },
+        {
+          "name": "Batch Add Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documents\": [\n    {\n      \"content\": \"FastAPI is a modern, fast web framework for building APIs with Python.\",\n      \"containerTag\": \"{{container_tag}}\",\n      \"customId\": \"batch-doc-1\"\n    },\n    {\n      \"content\": \"PostgreSQL is a powerful, open source object-relational database system.\",\n      \"containerTag\": \"{{container_tag}}\",\n      \"customId\": \"batch-doc-2\"\n    },\n    {\n      \"content\": \"LlamaIndex is a data framework for connecting LLMs with external data.\",\n      \"containerTag\": \"{{container_tag}}\",\n      \"customId\": \"batch-doc-3\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents/batch",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "batch"]
+            },
+            "description": "Add multiple documents in one request. Each gets its own processing pipeline."
+          }
+        },
+        {
+          "name": "Add Conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\",\n  \"customId\": \"conv-001\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"What chunking strategy works best for PDFs?\" },\n    { \"role\": \"assistant\", \"content\": \"For PDFs, semantic chunking tends to work best because it respects topic boundaries rather than splitting at arbitrary token counts.\" },\n    { \"role\": \"user\", \"content\": \"What about hierarchical chunking?\" },\n    { \"role\": \"assistant\", \"content\": \"Hierarchical chunking is great when you need both precise matching (leaf nodes) and broader context (parent nodes). It works especially well for long documents.\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/conversations",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "conversations"]
+            },
+            "description": "Ingest a conversation transcript. Supermemory extracts facts and preferences from the dialogue."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📄 Document Management",
+      "description": "List, get, update, and delete documents",
+      "item": [
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\",\n  \"limit\": 20,\n  \"offset\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents/list",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "list"]
+            },
+            "description": "Paginated list of documents with metadata and processing status."
+          }
+        },
+        {
+          "name": "Get Document by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}"]
+            },
+            "description": "Get a single document by its ID. Shows status, metadata, and processing state."
+          }
+        },
+        {
+          "name": "Get Document Chunks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}/chunks",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}", "chunks"]
+            },
+            "description": "Get all chunks for a document, ordered by position. Shows how Supermemory chunked the content."
+          }
+        },
+        {
+          "name": "Get Processing Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/processing",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "processing"]
+            },
+            "description": "Get documents currently being processed. Poll this after uploading to know when documents are ready for search."
+          }
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Updated content: Python 3.12 introduced several new features including improved error messages and performance optimizations.\",\n  \"metadata\": {\n    \"version\": \"updated\",\n    \"filename\": \"python-intro.txt\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}"]
+            },
+            "description": "Update a document's content or metadata. Only changed content is re-processed (differential billing)."
+          }
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}"]
+            },
+            "description": "Delete a document by ID or customId. Removes all associated chunks and memories."
+          }
+        },
+        {
+          "name": "Bulk Delete Documents",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTags\": [\"{{container_tag}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "bulk"]
+            },
+            "description": "Bulk delete documents by container tags or IDs."
+          }
+        },
+        {
+          "name": "Get File Download URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}/file-url",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}", "file-url"]
+            },
+            "description": "Get a presigned URL (24h) for downloading the original uploaded file."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Search & Recall",
+      "description": "Search across documents and memories",
+      "item": [
+        {
+          "name": "v3 Search (Documents/RAG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"What is Python?\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/search",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "search"]
+            },
+            "description": "Search ingested documents (chunks). Optimized for RAG — returns raw source chunks with similarity scores.\n\nOptional params:\n- `documentThreshold` / `chunkThreshold`: filter sensitivity\n- `includeFullDocs`: return entire documents\n- `includeSummary`: return AI summaries"
+          }
+        },
+        {
+          "name": "v3 Search — with filters",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"chunking strategies\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"limit\": 3,\n  \"includeFullDocs\": false,\n  \"includeSummary\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/search",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "search"]
+            },
+            "description": "Search with additional options — summaries, full docs, thresholds."
+          }
+        },
+        {
+          "name": "v4 Search (Memories — Low Latency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"What programming language does the user prefer?\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"searchMode\": \"memories\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/search",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "search"]
+            },
+            "description": "Search extracted memory facts (not raw chunks). Low latency, optimized for conversational AI.\n\nSearch modes:\n- `memories` (default) — search only extracted facts\n- `hybrid` — memories first, falls back to document chunks if insufficient"
+          }
+        },
+        {
+          "name": "v4 Search — Hybrid Mode",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"database recommendations\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"searchMode\": \"hybrid\",\n  \"rerank\": true,\n  \"rewriteQuery\": true,\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/search",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "search"]
+            },
+            "description": "Hybrid search with reranking and query rewriting for best results.\n\n- `rerank`: secondary ranking pass for better relevance\n- `rewriteQuery`: LLM expands query for broader matching"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧠 Memories",
+      "description": "Direct memory CRUD — create, list, update, forget",
+      "item": [
+        {
+          "name": "Create Memory Directly",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\",\n  \"memories\": [\n    \"The user prefers PostgreSQL over MySQL\",\n    \"The user is building a RAG playground application\",\n    \"The user works at IconFlux\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/memories",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "memories"]
+            },
+            "description": "Create memories directly, bypassing the document ingestion pipeline. Useful for injecting known facts."
+          }
+        },
+        {
+          "name": "List Memories",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTags\": [\"{{container_tag}}\"],\n  \"limit\": 20\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/memories/list",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "memories", "list"]
+            },
+            "description": "List all memory entries for the given container tags."
+          }
+        },
+        {
+          "name": "Update Memory",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memoryId\": \"PASTE_MEMORY_ID_HERE\",\n  \"content\": \"The user now prefers SQLite for small projects and PostgreSQL for production\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/memories",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "memories"]
+            },
+            "description": "Update a memory by creating a new version. The original is preserved with history."
+          }
+        },
+        {
+          "name": "Forget Memory",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memoryId\": \"PASTE_MEMORY_ID_HERE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/memories",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "memories"]
+            },
+            "description": "Soft delete a memory. It's marked as forgotten but not permanently removed."
+          }
+        },
+        {
+          "name": "Forget Matching Memories (Agentic)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\",\n  \"query\": \"Forget everything about database preferences\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/memories/forget-matching",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "memories", "forget-matching"]
+            },
+            "description": "Agentic mass-forget. An agent searches and forgets memories matching your prompt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 Profiles",
+      "description": "Entity profiles — synthesized user/entity summaries",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/profile",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "profile"]
+            },
+            "description": "Get the synthesized profile for a container tag. Returns static facts (long-term) and dynamic facts (recent activity)."
+          }
+        },
+        {
+          "name": "Get Profile with Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\",\n  \"q\": \"What technologies does this user work with?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/profile",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "profile"]
+            },
+            "description": "Get profile + relevant search results in one call. Combines profile summary with contextual search."
+          }
+        },
+        {
+          "name": "Get Profile Buckets",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/profile/buckets",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "profile", "buckets"]
+            },
+            "description": "Returns the effective profile bucket definitions (static vs dynamic fact categories)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏷️ Spaces (Container Tags)",
+      "description": "Manage container tags — the isolation boundaries for data",
+      "item": [
+        {
+          "name": "Get Container Tag Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/container-tags/{{container_tag}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "container-tags", "{{container_tag}}"]
+            },
+            "description": "Get settings for a specific container tag (space)."
+          }
+        },
+        {
+          "name": "Update Container Tag Settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contextPrompt\": \"This space contains RAG playground test documents for comparing chunking strategies.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/container-tags/{{container_tag}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "container-tags", "{{container_tag}}"]
+            },
+            "description": "Update settings for a container tag."
+          }
+        },
+        {
+          "name": "Merge Container Tags",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceContainerTags\": [\"old-tag-1\", \"old-tag-2\"],\n  \"targetContainerTag\": \"merged-tag\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/container-tags/merge",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "container-tags", "merge"]
+            },
+            "description": "Merge multiple container tags into a target. All documents from source tags move to the target."
+          }
+        },
+        {
+          "name": "Delete Container Tag",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/container-tags/{{container_tag}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "container-tags", "{{container_tag}}"]
+            },
+            "description": "⚠️ DESTRUCTIVE: Delete a container tag and ALL its documents and memories."
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin",
+      "description": "Organization-level admin operations",
+      "item": [
+        {
+          "name": "Reset All Content",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/settings/reset",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "settings", "reset"]
+            },
+            "description": "⚠️ DESTRUCTIVE: Reset ALL organization content — removes all documents, memories, and spaces."
+          }
+        },
+        {
+          "name": "Suggest Profile Buckets",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/settings/suggest-buckets",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "settings", "suggest-buckets"]
+            },
+            "description": "AI-suggested profile bucket definitions based on your organization context."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Test Workflow (Run in Order)",
+      "description": "Step-by-step test workflow. Run these requests in order to verify the full pipeline.",
+      "item": [
+        {
+          "name": "Step 1 — Add Test Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.test('Document queued', function() {",
+                  "    pm.expect(json.status).to.eql('queued');",
+                  "});",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('document_id', json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"RAG (Retrieval-Augmented Generation) combines information retrieval with text generation. It works by first retrieving relevant documents from a knowledge base, then feeding them as context to a language model. Key components include: 1) Document chunking - splitting documents into searchable segments, 2) Embedding - converting text to vectors, 3) Vector search - finding similar chunks, 4) Generation - LLM produces answers grounded in retrieved context. Common chunking strategies include sentence splitting, semantic splitting, and hierarchical splitting.\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"customId\": \"test-workflow-doc\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/documents",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Step 2 — Check Processing Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.test('Response is valid', function() {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "console.log('Processing docs:', JSON.stringify(json));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/processing",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "processing"]
+            }
+          }
+        },
+        {
+          "name": "Step 3 — Search (v3 Documents)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.test('Search returned results', function() {",
+                  "    pm.expect(json.results).to.be.an('array');",
+                  "});",
+                  "console.log('Found ' + json.total + ' results in ' + json.timing + 'ms');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"How does chunking work in RAG?\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v3/search",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "search"]
+            }
+          }
+        },
+        {
+          "name": "Step 4 — Search (v4 Memories)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.test('Memory search returned results', function() {",
+                  "    pm.expect(json.results).to.be.an('array');",
+                  "});",
+                  "console.log('Found ' + json.total + ' memories in ' + json.timing + 'ms');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"q\": \"What are the components of RAG?\",\n  \"containerTag\": \"{{container_tag}}\",\n  \"searchMode\": \"hybrid\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/search",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "search"]
+            }
+          }
+        },
+        {
+          "name": "Step 5 — Get Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Profile returned', function() {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"containerTag\": \"{{container_tag}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v4/profile",
+              "host": ["{{base_url}}"],
+              "path": ["v4", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Step 6 — Cleanup (Delete Test Doc)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document deleted', function() {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v3/documents/{{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "documents", "{{document_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

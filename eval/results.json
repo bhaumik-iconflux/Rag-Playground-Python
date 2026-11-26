@@ -1,0 +1,1254 @@
+[
+  {
+    "model": "google/embeddinggemma-300m",
+    "dimensions": 768,
+    "hit@1": 0.66,
+    "hit@3": 0.82,
+    "hit@5": 0.88,
+    "mrr@10": 0.7557460317460318,
+    "doc_hit@1": 1.0,
+    "corpus_embed_sec": 921.4,
+    "query_embed_sec": 0.51,
+    "per_question": [
+      {
+        "id": 1,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.40196025371551514
+      },
+      {
+        "id": 2,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.49293872714042664
+      },
+      {
+        "id": 3,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5452157258987427
+      },
+      {
+        "id": 4,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4341720938682556
+      },
+      {
+        "id": 5,
+        "rank": 4,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.42184701561927795
+      },
+      {
+        "id": 6,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.506203830242157
+      },
+      {
+        "id": 7,
+        "rank": null,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.3356659710407257
+      },
+      {
+        "id": 8,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.3553338646888733
+      },
+      {
+        "id": 9,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5108738541603088
+      },
+      {
+        "id": 10,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4204522371292114
+      },
+      {
+        "id": 11,
+        "rank": 3,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.41296136379241943
+      },
+      {
+        "id": 12,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6213434338569641
+      },
+      {
+        "id": 13,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.4338078498840332
+      },
+      {
+        "id": 14,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.441834956407547
+      },
+      {
+        "id": 15,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.42346614599227905
+      },
+      {
+        "id": 16,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.47509151697158813
+      },
+      {
+        "id": 17,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5703027248382568
+      },
+      {
+        "id": 18,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5545937418937683
+      },
+      {
+        "id": 19,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.47106099128723145
+      },
+      {
+        "id": 20,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.45283010601997375
+      },
+      {
+        "id": 21,
+        "rank": 2,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.47798463702201843
+      },
+      {
+        "id": 22,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5413156151771545
+      },
+      {
+        "id": 23,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.45462727546691895
+      },
+      {
+        "id": 24,
+        "rank": 2,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5859935879707336
+      },
+      {
+        "id": 25,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.4566832482814789
+      },
+      {
+        "id": 26,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.37530022859573364
+      },
+      {
+        "id": 27,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.26115745306015015
+      },
+      {
+        "id": 28,
+        "rank": 9,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.36787354946136475
+      },
+      {
+        "id": 29,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.46398964524269104
+      },
+      {
+        "id": 30,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.4187948703765869
+      },
+      {
+        "id": 31,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5350752472877502
+      },
+      {
+        "id": 32,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.4363245666027069
+      },
+      {
+        "id": 33,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.49836277961730957
+      },
+      {
+        "id": 34,
+        "rank": 7,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.403072714805603
+      },
+      {
+        "id": 35,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6709207892417908
+      },
+      {
+        "id": 36,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.42176899313926697
+      },
+      {
+        "id": 37,
+        "rank": 3,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.559222936630249
+      },
+      {
+        "id": 38,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5877653360366821
+      },
+      {
+        "id": 39,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5039886832237244
+      },
+      {
+        "id": 40,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6335151791572571
+      },
+      {
+        "id": 41,
+        "rank": 4,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.7071606516838074
+      },
+      {
+        "id": 42,
+        "rank": 5,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5747682452201843
+      },
+      {
+        "id": 43,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5600665211677551
+      },
+      {
+        "id": 44,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.35428398847579956
+      },
+      {
+        "id": 45,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.527072012424469
+      },
+      {
+        "id": 46,
+        "rank": 6,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.4812109172344208
+      },
+      {
+        "id": 47,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6376323699951172
+      },
+      {
+        "id": 48,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6303241848945618
+      },
+      {
+        "id": 49,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.4016556143760681
+      },
+      {
+        "id": 50,
+        "rank": 2,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.4374419152736664
+      }
+    ]
+  },
+  {
+    "model": "BAAI/bge-base-en-v1.5",
+    "dimensions": 768,
+    "hit@1": 0.64,
+    "hit@3": 0.86,
+    "hit@5": 0.9,
+    "mrr@10": 0.7415238095238097,
+    "doc_hit@1": 0.96,
+    "corpus_embed_sec": 6.8,
+    "query_embed_sec": 0.15,
+    "per_question": [
+      {
+        "id": 1,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5999173521995544
+      },
+      {
+        "id": 2,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6342588067054749
+      },
+      {
+        "id": 3,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6634443998336792
+      },
+      {
+        "id": 4,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5459079146385193
+      },
+      {
+        "id": 5,
+        "rank": 3,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6801246404647827
+      },
+      {
+        "id": 6,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6411978006362915
+      },
+      {
+        "id": 7,
+        "rank": 3,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6188517212867737
+      },
+      {
+        "id": 8,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6193098425865173
+      },
+      {
+        "id": 9,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6223863363265991
+      },
+      {
+        "id": 10,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5627381801605225
+      },
+      {
+        "id": 11,
+        "rank": 3,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5735883116722107
+      },
+      {
+        "id": 12,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6470563411712646
+      },
+      {
+        "id": 13,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6288593411445618
+      },
+      {
+        "id": 14,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6155554056167603
+      },
+      {
+        "id": 15,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6365519165992737
+      },
+      {
+        "id": 16,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6248112916946411
+      },
+      {
+        "id": 17,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6201357245445251
+      },
+      {
+        "id": 18,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6353434920310974
+      },
+      {
+        "id": 19,
+        "rank": 4,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5664662718772888
+      },
+      {
+        "id": 20,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5746635794639587
+      },
+      {
+        "id": 21,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.6846000552177429
+      },
+      {
+        "id": 22,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.667188286781311
+      },
+      {
+        "id": 23,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.6787681579589844
+      },
+      {
+        "id": 24,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.6958653926849365
+      },
+      {
+        "id": 25,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5654695630073547
+      },
+      {
+        "id": 26,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5902214050292969
+      },
+      {
+        "id": 27,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5223241448402405
+      },
+      {
+        "id": 28,
+        "rank": 7,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5888689160346985
+      },
+      {
+        "id": 29,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5906444787979126
+      },
+      {
+        "id": 30,
+        "rank": 3,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.6393417119979858
+      },
+      {
+        "id": 31,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6551450490951538
+      },
+      {
+        "id": 32,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6485580801963806
+      },
+      {
+        "id": 33,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5565155744552612
+      },
+      {
+        "id": 34,
+        "rank": 4,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5909608602523804
+      },
+      {
+        "id": 35,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7060815095901489
+      },
+      {
+        "id": 36,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6539105772972107
+      },
+      {
+        "id": 37,
+        "rank": 3,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.679548442363739
+      },
+      {
+        "id": 38,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7755051851272583
+      },
+      {
+        "id": 39,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6583474278450012
+      },
+      {
+        "id": 40,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7823798656463623
+      },
+      {
+        "id": 41,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.7727697491645813
+      },
+      {
+        "id": 42,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6335028409957886
+      },
+      {
+        "id": 43,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6340526938438416
+      },
+      {
+        "id": 44,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.600751519203186
+      },
+      {
+        "id": 45,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6594350934028625
+      },
+      {
+        "id": 46,
+        "rank": 10,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6310304403305054
+      },
+      {
+        "id": 47,
+        "rank": 3,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.7119361162185669
+      },
+      {
+        "id": 48,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.743722677230835
+      },
+      {
+        "id": 49,
+        "rank": 3,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6372569799423218
+      },
+      {
+        "id": 50,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6145952343940735
+      }
+    ]
+  },
+  {
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "dimensions": 1024,
+    "hit@1": 0.64,
+    "hit@3": 0.86,
+    "hit@5": 0.9,
+    "mrr@10": 0.7538571428571429,
+    "doc_hit@1": 0.96,
+    "corpus_embed_sec": 990.4,
+    "query_embed_sec": 1.43,
+    "per_question": [
+      {
+        "id": 1,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.6954890489578247
+      },
+      {
+        "id": 2,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.503596842288971
+      },
+      {
+        "id": 3,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5522346496582031
+      },
+      {
+        "id": 4,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4661139249801636
+      },
+      {
+        "id": 5,
+        "rank": 3,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.49615535140037537
+      },
+      {
+        "id": 6,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5255375504493713
+      },
+      {
+        "id": 7,
+        "rank": 2,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4412849545478821
+      },
+      {
+        "id": 8,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.511027455329895
+      },
+      {
+        "id": 9,
+        "rank": 4,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5854212641716003
+      },
+      {
+        "id": 10,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.447349488735199
+      },
+      {
+        "id": 11,
+        "rank": 7,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.4705774188041687
+      },
+      {
+        "id": 12,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.7367921471595764
+      },
+      {
+        "id": 13,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5732106566429138
+      },
+      {
+        "id": 14,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5606868267059326
+      },
+      {
+        "id": 15,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5271048545837402
+      },
+      {
+        "id": 16,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6371764540672302
+      },
+      {
+        "id": 17,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6783987283706665
+      },
+      {
+        "id": 18,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.626091718673706
+      },
+      {
+        "id": 19,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.6066728830337524
+      },
+      {
+        "id": 20,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5804671049118042
+      },
+      {
+        "id": 21,
+        "rank": 3,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5275208353996277
+      },
+      {
+        "id": 22,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5986397862434387
+      },
+      {
+        "id": 23,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.510261595249176
+      },
+      {
+        "id": 24,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.6011695861816406
+      },
+      {
+        "id": 25,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5263090133666992
+      },
+      {
+        "id": 26,
+        "rank": 2,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.3970315456390381
+      },
+      {
+        "id": 27,
+        "rank": 6,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.3781597316265106
+      },
+      {
+        "id": 28,
+        "rank": 10,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.42016756534576416
+      },
+      {
+        "id": 29,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5761435627937317
+      },
+      {
+        "id": 30,
+        "rank": 3,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.43227580189704895
+      },
+      {
+        "id": 31,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6008529663085938
+      },
+      {
+        "id": 32,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5458629727363586
+      },
+      {
+        "id": 33,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5708274841308594
+      },
+      {
+        "id": 34,
+        "rank": 5,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.48658013343811035
+      },
+      {
+        "id": 35,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6628177762031555
+      },
+      {
+        "id": 36,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6033227443695068
+      },
+      {
+        "id": 37,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6668532490730286
+      },
+      {
+        "id": 38,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7506807446479797
+      },
+      {
+        "id": 39,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6229335069656372
+      },
+      {
+        "id": 40,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7885237336158752
+      },
+      {
+        "id": 41,
+        "rank": 2,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.7362030744552612
+      },
+      {
+        "id": 42,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5778419375419617
+      },
+      {
+        "id": 43,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5904592275619507
+      },
+      {
+        "id": 44,
+        "rank": 3,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.49481698870658875
+      },
+      {
+        "id": 45,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6006444096565247
+      },
+      {
+        "id": 46,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5627931356430054
+      },
+      {
+        "id": 47,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6983768343925476
+      },
+      {
+        "id": 48,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.7250746488571167
+      },
+      {
+        "id": 49,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5540475249290466
+      },
+      {
+        "id": 50,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6400558948516846
+      }
+    ]
+  },
+  {
+    "model": "text-embedding-3-small",
+    "dimensions": 1536,
+    "hit@1": 0.56,
+    "hit@3": 0.82,
+    "hit@5": 0.94,
+    "mrr@10": 0.7175238095238095,
+    "doc_hit@1": 0.98,
+    "corpus_embed_sec": 7.1,
+    "query_embed_sec": 1.19,
+    "per_question": [
+      {
+        "id": 1,
+        "rank": 4,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4369962215423584
+      },
+      {
+        "id": 2,
+        "rank": 6,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.40370333194732666
+      },
+      {
+        "id": 3,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4968907833099365
+      },
+      {
+        "id": 4,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.3546391725540161
+      },
+      {
+        "id": 5,
+        "rank": 5,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5330125093460083
+      },
+      {
+        "id": 6,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.5396585464477539
+      },
+      {
+        "id": 7,
+        "rank": 2,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.42895063757896423
+      },
+      {
+        "id": 8,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.44223353266716003
+      },
+      {
+        "id": 9,
+        "rank": 2,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.47489652037620544
+      },
+      {
+        "id": 10,
+        "rank": 1,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4581729769706726
+      },
+      {
+        "id": 11,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5470248460769653
+      },
+      {
+        "id": 12,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.707794189453125
+      },
+      {
+        "id": 13,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.4455859661102295
+      },
+      {
+        "id": 14,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5308480858802795
+      },
+      {
+        "id": 15,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.46691083908081055
+      },
+      {
+        "id": 16,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.45438727736473083
+      },
+      {
+        "id": 17,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5655779242515564
+      },
+      {
+        "id": 18,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.49844515323638916
+      },
+      {
+        "id": 19,
+        "rank": 1,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.49699482321739197
+      },
+      {
+        "id": 20,
+        "rank": 2,
+        "top1_doc": "Metal_Manufacturing_Dummy_Maintenance_Guide.pdf",
+        "top1_score": 0.5672445297241211
+      },
+      {
+        "id": 21,
+        "rank": 4,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5334910154342651
+      },
+      {
+        "id": 22,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5827085971832275
+      },
+      {
+        "id": 23,
+        "rank": 2,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.42420923709869385
+      },
+      {
+        "id": 24,
+        "rank": 3,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.5819555521011353
+      },
+      {
+        "id": 25,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.43666765093803406
+      },
+      {
+        "id": 26,
+        "rank": 5,
+        "top1_doc": "Bector_Foods_Dummy_FAQ_SOP_General_Details.pdf",
+        "top1_score": 0.4130645990371704
+      },
+      {
+        "id": 27,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.3837534189224243
+      },
+      {
+        "id": 28,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.36096882820129395
+      },
+      {
+        "id": 29,
+        "rank": 1,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.4759410619735718
+      },
+      {
+        "id": 30,
+        "rank": 2,
+        "top1_doc": "PublicRelay - Data X Ray RFP - v3 1.docx",
+        "top1_score": 0.49419090151786804
+      },
+      {
+        "id": 31,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5407092571258545
+      },
+      {
+        "id": 32,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.4899442195892334
+      },
+      {
+        "id": 33,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.4765413701534271
+      },
+      {
+        "id": 34,
+        "rank": 7,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.46279242634773254
+      },
+      {
+        "id": 35,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6509262919425964
+      },
+      {
+        "id": 36,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5183567404747009
+      },
+      {
+        "id": 37,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5812056660652161
+      },
+      {
+        "id": 38,
+        "rank": 2,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.6185355186462402
+      },
+      {
+        "id": 39,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.5640748143196106
+      },
+      {
+        "id": 40,
+        "rank": 1,
+        "top1_doc": "SOW for Influencer Marketing.docx",
+        "top1_score": 0.7104280591011047
+      },
+      {
+        "id": 41,
+        "rank": 4,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6541551947593689
+      },
+      {
+        "id": 42,
+        "rank": 3,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.49763157963752747
+      },
+      {
+        "id": 43,
+        "rank": null,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5906491279602051
+      },
+      {
+        "id": 44,
+        "rank": 4,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.3763226866722107
+      },
+      {
+        "id": 45,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.49379998445510864
+      },
+      {
+        "id": 46,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.5097231268882751
+      },
+      {
+        "id": 47,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6079893708229065
+      },
+      {
+        "id": 48,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.6223946809768677
+      },
+      {
+        "id": 49,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.4377715289592743
+      },
+      {
+        "id": 50,
+        "rank": 1,
+        "top1_doc": "Support FAQ - Flow Wise.docx.txt",
+        "top1_score": 0.4707845449447632
+      }
+    ]
+  }
+]
